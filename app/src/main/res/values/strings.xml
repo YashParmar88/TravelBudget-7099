@@ -1,3 +1,32 @@
 <resources>
+    <!-- Brand & Developer Credit -->
     <string name="app_name">TravelBudget</string>
+    <string name="app_short_code">TB</string>
+    <string name="app_tagline">Track every trip. Split every rupee.</string>
+    <string name="app_offline_badge">Offline · Private · Yours</string>
+    <string name="app_developer">Yash Parmar</string>
+    <string name="developed_by">Developed by Yash Parmar</string>
+    <string name="app_version_label">Version 1.0.0</string>
+    <string name="pdf_footer_credit">Generated with TravelBudget · Built by Yash Parmar</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_trips">Trips</string>
+    <string name="nav_add_expense">Add expense</string>
+    <string name="nav_stats">Stats</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Common Actions -->
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_ok">OK</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_back">Back</string>
+    <string name="action_done">Done</string>
+
+    <!-- Day 2 Preview Test -->
+    <string name="theme_preview_title">Navy Pro Theme Ready</string>
+    <string name="theme_preview_subtitle">100% Offline Trip &amp; Group Expense Manager</string>
 </resources>
