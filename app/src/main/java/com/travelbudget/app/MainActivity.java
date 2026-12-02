@@ -10,17 +10,21 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.travelbudget.app.data.db.DatabaseHelper;
+import com.travelbudget.app.data.db.TripDao;
 import com.travelbudget.app.databinding.ActivityMainBinding;
+import com.travelbudget.app.model.Category;
+import com.travelbudget.app.utils.DateUtils;
+import com.travelbudget.app.utils.MoneyUtils;
+
+import java.util.List;
 
 /**
- * TravelBudget - Main Entry Test Activity
+ * TravelBudget - Day 4 Verification Activity
  * @author Yash Parmar
  */
 public class MainActivity extends AppCompatActivity {
 
     private ActivityMainBinding binding;
-    private int categoryCount = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,16 +40,25 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        // SQLite database open & verify 11 default categories
-        DatabaseHelper dbHelper = DatabaseHelper.getInstance(this);
-        categoryCount = dbHelper.getCategoryCount();
-        Log.d("TravelBudgetDB", "SQLite ready! Default categories = " + categoryCount);
+        TripDao tripDao = new TripDao(this);
+        List<Category> categories = tripDao.getAllCategories();
+        String devName = tripDao.getSetting("developer_name", BuildConfig.DEVELOPER_NAME);
 
-        binding.btnPrimaryTest.setText("Check DB (" + categoryCount + ")");
+        String sampleMoney = MoneyUtils.format(12458000L);        // ₹1,24,580
+        String sampleNet = MoneyUtils.formatSigned(792500L);      // +₹7,925
+        long samplePaise = MoneyUtils.parseToPaise("850.50");     // 85050
+        String todayStr = DateUtils.formatDateTime(System.currentTimeMillis());
+
+        String summary = sampleMoney + " | " + sampleNet + " | " + todayStr;
+        Log.d("TravelBudgetTest", summary + " | paise=" + samplePaise
+                + " | cats=" + categories.size() + " | dev=" + devName);
+
+        binding.etSampleInput.setText(summary);
+        binding.btnPrimaryTest.setText("DB OK (" + categories.size() + " cats)");
 
         binding.btnPrimaryTest.setOnClickListener(v ->
                 Toast.makeText(this,
-                        "SQLite Ready! Categories = " + categoryCount + " · Built by " + BuildConfig.DEVELOPER_NAME,
+                        "Cats: " + categories.size() + " · Dev: " + devName,
                         Toast.LENGTH_SHORT).show()
         );
 
