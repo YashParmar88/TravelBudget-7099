@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootOnboarding"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_dark"
+    android:orientation="vertical"
+    android:padding="@dimen/screen_padding">
+
+    <!-- Top Row: 1 of 3 + Skip -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp">
+
+        <TextView
+            android:id="@+id/tvStepCount"
+            style="@style/TravelBudget.Text.Muted"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:text="1 of 3"
+            android:textSize="14sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSkip"
+            style="@style/TravelBudget.Button.Outlined"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:minWidth="64dp"
+            android:minHeight="48dp"
+            android:paddingHorizontal="20dp"
+            android:text="Skip"
+            android:textSize="13sp"
+            app:backgroundTint="@color/surface_input"
+            app:cornerRadius="24dp" />
+    </RelativeLayout>
+
+    <!-- Blue Gradient Hero Visual Card -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="16dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_hero_gradient">
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_gravity="center"
+            app:cardBackgroundColor="@color/accent"
+            app:cardCornerRadius="24dp"
+            app:strokeWidth="0dp">
+
+            <ImageView
+                android:id="@+id/ivSlideIcon"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center"
+                android:contentDescription="Slide Icon"
+                android:src="@drawable/ic_wallet" />
+        </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
+
+    <!-- Title & Subtitle -->
+    <TextView
+        android:id="@+id/tvSlideTitle"
+        style="@style/TravelBudget.Text.Hero"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Every rupee, on record"
+        android:textSize="28sp" />
+
+    <TextView
+        android:id="@+id/tvSlideDesc"
+        style="@style/TravelBudget.Text.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:lineSpacingExtra="4dp"
+        android:text="Log petrol, food, hotels and tolls in seconds, with bill photos."
+        android:textColor="@color/text_muted"
+        android:textSize="15sp" />
+
+    <!-- Fixed 3 Dots (UI Audit Fix: 4 -> 3) -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="24dp"
+        android:orientation="horizontal">
+
+        <View
+            android:id="@+id/dot1"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_marginHorizontal="5dp"
+            android:background="@drawable/bg_pin_dot" />
+
+        <View
+            android:id="@+id/dot2"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_marginHorizontal="5dp"
+            android:background="@drawable/bg_pin_dot" />
+
+        <View
+            android:id="@+id/dot3"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_marginHorizontal="5dp"
+            android:background="@drawable/bg_pin_dot" />
+    </LinearLayout>
+
+    <!-- 48dp Next / Get Started Button (UI Audit Fix) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnNext"
+        style="@style/TravelBudget.Button.Primary"
+        android:layout_width="match_parent"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="8dp"
+        android:text="Next" />
+
+</LinearLayout>

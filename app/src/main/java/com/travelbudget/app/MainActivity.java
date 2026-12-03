@@ -1,7 +1,7 @@
 package com.travelbudget.app;
 
+import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -12,19 +12,18 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.travelbudget.app.data.db.TripDao;
 import com.travelbudget.app.databinding.ActivityMainBinding;
-import com.travelbudget.app.model.Category;
-import com.travelbudget.app.utils.DateUtils;
-import com.travelbudget.app.utils.MoneyUtils;
-
-import java.util.List;
+import com.travelbudget.app.ui.AppLockActivity;
+import com.travelbudget.app.ui.SetPinActivity;
+import com.travelbudget.app.utils.SecurityUtils;
 
 /**
- * TravelBudget - Day 4 Verification Activity
+ * TravelBudget - Temporary Test Shell until Day 6 Dashboard
  * @author Yash Parmar
  */
 public class MainActivity extends AppCompatActivity {
 
     private ActivityMainBinding binding;
+    private TripDao tripDao;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,30 +39,23 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        TripDao tripDao = new TripDao(this);
-        List<Category> categories = tripDao.getAllCategories();
-        String devName = tripDao.getSetting("developer_name", BuildConfig.DEVELOPER_NAME);
+        tripDao = new TripDao(this);
 
-        String sampleMoney = MoneyUtils.format(12458000L);        // ₹1,24,580
-        String sampleNet = MoneyUtils.formatSigned(792500L);      // +₹7,925
-        long samplePaise = MoneyUtils.parseToPaise("850.50");     // 85050
-        String todayStr = DateUtils.formatDateTime(System.currentTimeMillis());
-
-        String summary = sampleMoney + " | " + sampleNet + " | " + todayStr;
-        Log.d("TravelBudgetTest", summary + " | paise=" + samplePaise
-                + " | cats=" + categories.size() + " | dev=" + devName);
-
-        binding.etSampleInput.setText(summary);
-        binding.btnPrimaryTest.setText("DB OK (" + categories.size() + " cats)");
+        binding.btnPrimaryTest.setText("Set / Change PIN");
+        binding.btnOutlinedTest.setText("Test App Lock");
 
         binding.btnPrimaryTest.setOnClickListener(v ->
-                Toast.makeText(this,
-                        "Cats: " + categories.size() + " · Dev: " + devName,
-                        Toast.LENGTH_SHORT).show()
+                startActivity(new Intent(this, SetPinActivity.class))
         );
 
-        binding.btnOutlinedTest.setOnClickListener(v ->
-                binding.etSampleInput.setText("")
-        );
+        binding.btnOutlinedTest.setOnClickListener(v -> {
+            if (SecurityUtils.isAppLockEnabled(tripDao)) {
+                Intent intent = new Intent(this, AppLockActivity.class);
+                intent.putExtra(AppLockActivity.EXTRA_UNLOCK_ONLY, true);
+                startActivity(intent);
+            } else {
+                Toast.makeText(this, "Pehle 'Set / Change PIN' se PIN banao!", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }

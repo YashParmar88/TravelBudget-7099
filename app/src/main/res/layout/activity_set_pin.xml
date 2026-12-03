@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootSetPin"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_dark"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+
+        <!-- Top Header -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="44dp">
+
+            <ImageButton
+                android:id="@+id/btnBack"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_centerVertical="true"
+                android:background="@drawable/bg_circle_button"
+                android:contentDescription="@string/action_back"
+                android:padding="8dp"
+                android:src="@drawable/ic_back" />
+
+            <TextView
+                style="@style/TravelBudget.Text.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:text="Set PIN" />
+        </RelativeLayout>
+
+        <!-- Step Title & Subtitle -->
+        <TextView
+            android:id="@+id/tvStepTitle"
+            style="@style/TravelBudget.Text.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="20dp"
+            android:text="Create your PIN"
+            android:textSize="22sp" />
+
+        <TextView
+            android:id="@+id/tvStepSubtitle"
+            style="@style/TravelBudget.Text.Muted"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="6dp"
+            android:text="Step 1 of 2 · Enter 4 digits"
+            android:textSize="13sp" />
+
+        <!-- 4 PIN Entry Dots -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/pinDot1"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginHorizontal="7dp"
+                android:background="@drawable/bg_pin_dot" />
+
+            <View
+                android:id="@+id/pinDot2"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginHorizontal="7dp"
+                android:background="@drawable/bg_pin_dot" />
+
+            <View
+                android:id="@+id/pinDot3"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginHorizontal="7dp"
+                android:background="@drawable/bg_pin_dot" />
+
+            <View
+                android:id="@+id/pinDot4"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginHorizontal="7dp"
+                android:background="@drawable/bg_pin_dot" />
+        </LinearLayout>
+
+        <!-- Fixed 2 Step Dots (Audit Fix) -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/stepDot1"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginHorizontal="4dp"
+                android:background="@drawable/bg_pin_dot" />
+
+            <View
+                android:id="@+id/stepDot2"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginHorizontal="4dp"
+                android:background="@drawable/bg_pin_dot" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvPinError"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/danger"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <!-- Numeric Keypad (1-9, Clear, 0, Backspace) -->
+        <GridLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:columnCount="3"
+            android:useDefaultMargins="true">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnKey1"
+                style="@style/TravelBudget.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:text="1"
+                android:textSize="18sp"
+                app:backgroundTint="@color/surface_input" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnKey2"
+                style="@style/TravelBudget.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:text="2"
+                android:textSize="18sp"
+                app:backgroundTint="@color/surface_input" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnKey3"
+                style="@style/TravelBudget.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:text="3"
+                android:textSize="18sp"
+                app:backgroundTint="@color/surface_input" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnKey4"
+                style="@style/TravelBudget.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:text="4"
+                android:textSize="18sp"
+                app:backgroundTint="@color/surface_input" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnKey5"
+                style="@style/TravelBudget.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:text="5"
+                android:textSize="18sp"
+                app:backgroundTint="@color/surface_input" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnKey6"
+                style="@style/TravelBudget.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:text="6"
+                android:textSize="18sp"
+                app:backgroundTint="@color/surface_input" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnKey7"
+                style="@style/TravelBudget.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:text="7"
+                android:textSize="18sp"
+                app:backgroundTint="@color/surface_input" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnKey8"
+                style="@style/TravelBudget.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:text="8"
+                android:textSize="18sp"
+                app:backgroundTint="@color/surface_input" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnKey9"
+                style="@style/TravelBudget.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:text="9"
+                android:textSize="18sp"
+                app:backgroundTint="@color/surface_input" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnKeyClear"
+                style="@style/TravelBudget.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:text="Reset"
+                android:textColor="@color/text_muted"
+                android:textSize="13sp"
+                app:backgroundTint="@color/surface_input" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnKey0"
+                style="@style/TravelBudget.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:text="0"
+                android:textSize="18sp"
+                app:backgroundTint="@color/surface_input" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnKeyBack"
+                style="@style/TravelBudget.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_columnWeight="1"
+                android:text="⌫"
+                android:textSize="18sp"
+                app:backgroundTint="@color/surface_input" />
+        </GridLayout>
+
+        <!-- Security Options Card (PDF 3 Page 8) -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/TravelBudget.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/card_padding">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/TravelBudget.Text.Body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Fingerprint / face unlock"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.switchmaterial.SwitchMaterial
+                        android:id="@+id/switchBiometric"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowAutoLock"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/TravelBudget.Text.Body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Auto-lock after" />
+
+                    <TextView
+                        android:id="@+id/tvAutoLockValue"
+                        style="@style/TravelBudget.Text.Muted"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="1 minute"
+                        android:textColor="@color/accent" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/TravelBudget.Text.Body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Change PIN later" />
+
+                    <TextView
+                        style="@style/TravelBudget.Text.Muted"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Settings" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- 48dp Save PIN Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSavePin"
+            style="@style/TravelBudget.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_marginTop="16dp"
+            android:text="Save PIN" />
+
+    </LinearLayout>
+</ScrollView>
