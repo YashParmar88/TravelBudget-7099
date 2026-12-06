@@ -18,7 +18,6 @@
             android:name="com.travelbudget.app.author"
             android:value="Yash Parmar" />
 
-        <!-- Launch Screen = SplashActivity -->
         <activity
             android:name=".ui.SplashActivity"
             android:exported="true">
@@ -42,6 +41,10 @@
 
         <activity
             android:name=".ui.SetPinActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.ArchivedActivity"
             android:exported="false" />
 
         <activity

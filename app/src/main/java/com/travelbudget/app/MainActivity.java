@@ -1,6 +1,7 @@
 package com.travelbudget.app;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -8,6 +9,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -21,13 +23,16 @@ import com.travelbudget.app.model.Trip;
 import com.travelbudget.app.ui.AppLockActivity;
 import com.travelbudget.app.ui.HomeFragment;
 import com.travelbudget.app.ui.PlaceholderFragment;
+import com.travelbudget.app.ui.TripsFragment;
+import com.travelbudget.app.utils.NotificationsSheet;
 import com.travelbudget.app.utils.SecurityUtils;
 
 /**
  * TravelBudget - Main Floating Bottom Nav Shell & Auto-Lock Host
  * @author Yash Parmar
  */
-public class MainActivity extends AppCompatActivity implements HomeFragment.DashboardListener {
+public class MainActivity extends AppCompatActivity
+        implements HomeFragment.DashboardListener, TripsFragment.TripsListener {
 
     private static final int TAB_HOME = 0;
     private static final int TAB_TRIPS = 1;
@@ -41,7 +46,12 @@ public class MainActivity extends AppCompatActivity implements HomeFragment.Dash
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        // Dark style se top status bar ke clock/battery icons bright white rahenge
+        EdgeToEdge.enable(
+                this,
+                SystemBarStyle.dark(Color.TRANSPARENT),
+                SystemBarStyle.dark(Color.TRANSPARENT)
+        );
 
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -112,7 +122,7 @@ public class MainActivity extends AppCompatActivity implements HomeFragment.Dash
         if (tab == TAB_HOME) {
             target = new HomeFragment();
         } else if (tab == TAB_TRIPS) {
-            target = PlaceholderFragment.newInstance("My Trips", "Search, filters, sort & swipe actions coming on Day 7");
+            target = new TripsFragment();
         } else if (tab == TAB_STATS) {
             target = PlaceholderFragment.newInstance("Stats & Insights", "Budget, Charts & Smart Insights coming on Day 18–20");
         } else {
@@ -146,11 +156,16 @@ public class MainActivity extends AppCompatActivity implements HomeFragment.Dash
         return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 
-    // ==================== DashboardListener Callbacks ====================
+    // ==================== DashboardListener & TripsListener ====================
 
     @Override
     public void onOpenTripsTab() {
         selectTab(TAB_TRIPS);
+    }
+
+    @Override
+    public void onBackToHome() {
+        selectTab(TAB_HOME);
     }
 
     @Override
@@ -165,12 +180,17 @@ public class MainActivity extends AppCompatActivity implements HomeFragment.Dash
     }
 
     @Override
+    public void onTripSelected(Trip trip) {
+        onOpenTripDetails(trip);
+    }
+
+    @Override
     public void onOpenSearch() {
         Toast.makeText(this, "Global Search (Coming on Day 22)", Toast.LENGTH_SHORT).show();
     }
 
     @Override
     public void onOpenNotifications() {
-        Toast.makeText(this, "Notifications (Coming on Day 7)", Toast.LENGTH_SHORT).show();
+        NotificationsSheet.show(this);
     }
 }
