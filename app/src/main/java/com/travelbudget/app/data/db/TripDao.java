@@ -6,6 +6,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
 import com.travelbudget.app.data.db.DbContract.Categories;
+import com.travelbudget.app.data.db.DbContract.ExpenseParticipants;
 import com.travelbudget.app.data.db.DbContract.Expenses;
 import com.travelbudget.app.data.db.DbContract.Members;
 import com.travelbudget.app.data.db.DbContract.Settings;
@@ -20,7 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * TravelBudget - Base DAO for Settings, Categories & Trips
+ * TravelBudget - Base DAO for Settings, Categories, Trips & Members
  * @author Yash Parmar
  */
 public class TripDao {
@@ -78,6 +79,42 @@ public class TripDao {
         return list;
     }
 
+    // ==================== MEMBERS ====================
+
+    public List<Member> getMembersByTrip(long tripId) {
+        List<Member> list = new ArrayList<>();
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        String sql = "SELECT * FROM " + Members.TABLE
+                + " WHERE " + Members.COL_TRIP_ID + " = ?"
+                + " ORDER BY " + Members.COL_IS_ORGANIZER + " DESC, " + Members.COL_ID + " ASC";
+        try (Cursor c = db.rawQuery(sql, new String[]{String.valueOf(tripId)})) {
+            while (c.moveToNext()) {
+                Member m = new Member();
+                m.setId(c.getLong(c.getColumnIndexOrThrow(Members.COL_ID)));
+                m.setTripId(c.getLong(c.getColumnIndexOrThrow(Members.COL_TRIP_ID)));
+                m.setName(c.getString(c.getColumnIndexOrThrow(Members.COL_NAME)));
+                m.setColor(c.getString(c.getColumnIndexOrThrow(Members.COL_COLOR)));
+                m.setOrganizer(c.getInt(c.getColumnIndexOrThrow(Members.COL_IS_ORGANIZER)) == 1);
+                list.add(m);
+            }
+        }
+        return list;
+    }
+
+    public boolean memberHasExpenses(long memberId) {
+        if (memberId <= 0) return false;
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        String sql1 = "SELECT COUNT(*) FROM " + Expenses.TABLE + " WHERE " + Expenses.COL_PAYER_MEMBER_ID + " = ?";
+        try (Cursor c = db.rawQuery(sql1, new String[]{String.valueOf(memberId)})) {
+            if (c.moveToFirst() && c.getInt(0) > 0) return true;
+        }
+        String sql2 = "SELECT COUNT(*) FROM " + ExpenseParticipants.TABLE + " WHERE " + ExpenseParticipants.COL_MEMBER_ID + " = ?";
+        try (Cursor c = db.rawQuery(sql2, new String[]{String.valueOf(memberId)})) {
+            if (c.moveToFirst() && c.getInt(0) > 0) return true;
+        }
+        return false;
+    }
+
     // ==================== TRIPS CRUD ====================
 
     public long insertTrip(Trip trip, List<Member> members) {
@@ -119,20 +156,48 @@ public class TripDao {
         return tripId;
     }
 
-    public int updateTrip(Trip trip) {
+    public void saveEditedTrip(Trip trip, List<Member> members, List<Long> deletedMemberIds) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
-        ContentValues cv = new ContentValues();
-        cv.put(Trips.COL_NAME, trip.getName());
-        cv.put(Trips.COL_DESTINATION, trip.getDestination());
-        cv.put(Trips.COL_START_DATE, trip.getStartDate());
-        cv.put(Trips.COL_END_DATE, trip.getEndDate());
-        cv.put(Trips.COL_BUDGET_TYPE, trip.getBudgetType());
-        cv.put(Trips.COL_BUDGET_AMOUNT, trip.getBudgetAmount());
-        cv.put(Trips.COL_WARN_PERCENT, trip.getWarnPercent());
-        cv.put(Trips.COL_WARN_EXCEEDED, trip.isWarnExceeded() ? 1 : 0);
-        cv.put(Trips.COL_COVER_COLOR, trip.getCoverColor());
-        return db.update(Trips.TABLE, cv, Trips.COL_ID + " = ?",
-                new String[]{String.valueOf(trip.getId())});
+        db.beginTransaction();
+        try {
+            ContentValues cv = new ContentValues();
+            cv.put(Trips.COL_NAME, trip.getName());
+            cv.put(Trips.COL_DESTINATION, trip.getDestination());
+            cv.put(Trips.COL_START_DATE, trip.getStartDate());
+            cv.put(Trips.COL_END_DATE, trip.getEndDate());
+            cv.put(Trips.COL_BUDGET_TYPE, trip.getBudgetType());
+            cv.put(Trips.COL_BUDGET_AMOUNT, trip.getBudgetAmount());
+            cv.put(Trips.COL_WARN_PERCENT, trip.getWarnPercent());
+            cv.put(Trips.COL_WARN_EXCEEDED, trip.isWarnExceeded() ? 1 : 0);
+            cv.put(Trips.COL_COVER_COLOR, trip.getCoverColor());
+            db.update(Trips.TABLE, cv, Trips.COL_ID + " = ?", new String[]{String.valueOf(trip.getId())});
+
+            if (deletedMemberIds != null) {
+                for (Long delId : deletedMemberIds) {
+                    db.delete(Members.TABLE, Members.COL_ID + " = ?", new String[]{String.valueOf(delId)});
+                }
+            }
+
+            if (trip.isGroup() && members != null) {
+                for (Member m : members) {
+                    ContentValues mcv = new ContentValues();
+                    mcv.put(Members.COL_TRIP_ID, trip.getId());
+                    mcv.put(Members.COL_NAME, m.getName().trim());
+                    mcv.put(Members.COL_COLOR, m.getColor());
+                    mcv.put(Members.COL_IS_ORGANIZER, m.isOrganizer() ? 1 : 0);
+
+                    if (m.getId() > 0) {
+                        db.update(Members.TABLE, mcv, Members.COL_ID + " = ?",
+                                new String[]{String.valueOf(m.getId())});
+                    } else {
+                        db.insertOrThrow(Members.TABLE, null, mcv);
+                    }
+                }
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
     }
 
     public int setTripArchived(long tripId, boolean archived) {

@@ -21,6 +21,7 @@ import com.travelbudget.app.data.db.TripDao;
 import com.travelbudget.app.databinding.ActivityMainBinding;
 import com.travelbudget.app.model.Trip;
 import com.travelbudget.app.ui.AppLockActivity;
+import com.travelbudget.app.ui.CreateEditTripActivity;
 import com.travelbudget.app.ui.HomeFragment;
 import com.travelbudget.app.ui.PlaceholderFragment;
 import com.travelbudget.app.ui.TripsFragment;
@@ -46,7 +47,6 @@ public class MainActivity extends AppCompatActivity
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Dark style se top status bar ke clock/battery icons bright white rahenge
         EdgeToEdge.enable(
                 this,
                 SystemBarStyle.dark(Color.TRANSPARENT),
@@ -156,8 +156,6 @@ public class MainActivity extends AppCompatActivity
         return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 
-    // ==================== DashboardListener & TripsListener ====================
-
     @Override
     public void onOpenTripsTab() {
         selectTab(TAB_TRIPS);
@@ -170,13 +168,17 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onQuickCreateTrip(String tripType) {
-        String label = Trip.TYPE_GROUP.equals(tripType) ? "Group trip" : "Personal trip";
-        Toast.makeText(this, "Create " + label + " (Coming on Day 8)", Toast.LENGTH_SHORT).show();
+        Intent intent = new Intent(this, CreateEditTripActivity.class);
+        intent.putExtra(CreateEditTripActivity.EXTRA_TRIP_TYPE, tripType);
+        startActivity(intent);
     }
 
     @Override
     public void onOpenTripDetails(Trip trip) {
-        Toast.makeText(this, trip.getName() + " (Coming on Day 9)", Toast.LENGTH_SHORT).show();
+        // Day 9 par full Trip Details khulega; abhi Edit Trip test karne ke liye khol rahe hain
+        Intent intent = new Intent(this, CreateEditTripActivity.class);
+        intent.putExtra(CreateEditTripActivity.EXTRA_TRIP_ID, trip.getId());
+        startActivity(intent);
     }
 
     @Override
