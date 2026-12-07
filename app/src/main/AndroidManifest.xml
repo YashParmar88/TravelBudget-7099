@@ -52,6 +52,14 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.TripDetailsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.CompleteTripActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".MainActivity"
             android:exported="false" />
 

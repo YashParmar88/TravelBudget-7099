@@ -9,6 +9,7 @@ import com.travelbudget.app.data.db.DbContract.Categories;
 import com.travelbudget.app.data.db.DbContract.ExpenseParticipants;
 import com.travelbudget.app.data.db.DbContract.Expenses;
 import com.travelbudget.app.data.db.DbContract.Members;
+import com.travelbudget.app.data.db.DbContract.Receipts;
 import com.travelbudget.app.data.db.DbContract.Settings;
 import com.travelbudget.app.data.db.DbContract.Settlements;
 import com.travelbudget.app.data.db.DbContract.Trips;
@@ -113,6 +114,30 @@ public class TripDao {
             if (c.moveToFirst() && c.getInt(0) > 0) return true;
         }
         return false;
+    }
+
+    // ==================== TRIP CHECKLIST COUNTS ====================
+
+    public int getLinkedBillsCountForTrip(long tripId) {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        String sql = "SELECT COUNT(DISTINCT r." + Receipts.COL_EXPENSE_ID + ") "
+                + "FROM " + Receipts.TABLE + " r "
+                + "INNER JOIN " + Expenses.TABLE + " e ON r." + Receipts.COL_EXPENSE_ID + " = e." + Expenses.COL_ID + " "
+                + "WHERE e." + Expenses.COL_TRIP_ID + " = ?";
+        try (Cursor c = db.rawQuery(sql, new String[]{String.valueOf(tripId)})) {
+            if (c.moveToFirst()) return c.getInt(0);
+        }
+        return 0;
+    }
+
+    public int getFlaggedExpenseCountForTrip(long tripId) {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        String sql = "SELECT COUNT(*) FROM " + Expenses.TABLE
+                + " WHERE " + Expenses.COL_TRIP_ID + " = ? AND " + Expenses.COL_REVIEW_STATUS + " = 'flagged'";
+        try (Cursor c = db.rawQuery(sql, new String[]{String.valueOf(tripId)})) {
+            if (c.moveToFirst()) return c.getInt(0);
+        }
+        return 0;
     }
 
     // ==================== TRIPS CRUD ====================

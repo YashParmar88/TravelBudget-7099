@@ -24,6 +24,7 @@ import com.travelbudget.app.ui.AppLockActivity;
 import com.travelbudget.app.ui.CreateEditTripActivity;
 import com.travelbudget.app.ui.HomeFragment;
 import com.travelbudget.app.ui.PlaceholderFragment;
+import com.travelbudget.app.ui.TripDetailsActivity;
 import com.travelbudget.app.ui.TripsFragment;
 import com.travelbudget.app.utils.NotificationsSheet;
 import com.travelbudget.app.utils.SecurityUtils;
@@ -175,9 +176,8 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onOpenTripDetails(Trip trip) {
-        // Day 9 par full Trip Details khulega; abhi Edit Trip test karne ke liye khol rahe hain
-        Intent intent = new Intent(this, CreateEditTripActivity.class);
-        intent.putExtra(CreateEditTripActivity.EXTRA_TRIP_ID, trip.getId());
+        Intent intent = new Intent(this, TripDetailsActivity.class);
+        intent.putExtra(TripDetailsActivity.EXTRA_TRIP_ID, trip.getId());
         startActivity(intent);
     }
 
