@@ -13,7 +13,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.TravelBudget">
 
-        <!-- Developer Credit Metadata -->
         <meta-data
             android:name="com.travelbudget.app.author"
             android:value="Yash Parmar" />
@@ -57,6 +56,14 @@
 
         <activity
             android:name=".ui.CompleteTripActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.AddEditExpenseActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.ExpenseDetailActivity"
             android:exported="false" />
 
         <activity

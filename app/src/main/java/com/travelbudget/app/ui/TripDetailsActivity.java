@@ -81,7 +81,9 @@ public class TripDetailsActivity extends AppCompatActivity
             if (trip != null && trip.isCompleted()) {
                 Toast.makeText(this, "Completed trip is locked. Reopen to add expenses.", Toast.LENGTH_SHORT).show();
             } else {
-                Toast.makeText(this, "Add Expense (Coming on Day 10)", Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(this, AddEditExpenseActivity.class);
+                intent.putExtra(AddEditExpenseActivity.EXTRA_TRIP_ID, tripId);
+                startActivity(intent);
             }
         });
 
@@ -95,7 +97,18 @@ public class TripDetailsActivity extends AppCompatActivity
         loadTripAndRefreshTab();
     }
 
+    public void refreshHeaderFromChild() {
+        refreshHeaderOnly();
+    }
+
     private void loadTripAndRefreshTab() {
+        refreshHeaderOnly();
+        if (trip != null) {
+            selectTab(activeTab);
+        }
+    }
+
+    private void refreshHeaderOnly() {
         trip = tripDao.getTripById(tripId);
         if (trip == null) {
             finish();
@@ -125,7 +138,6 @@ public class TripDetailsActivity extends AppCompatActivity
                    : ContextCompat.getColor(this, R.color.accent));
         binding.progressTripHero.setIndicatorColor(barColor);
 
-        // Apply trip's selected cover colour on hero card
         try {
             GradientDrawable heroBg = new GradientDrawable(
                     GradientDrawable.Orientation.TL_BR,
@@ -136,13 +148,9 @@ public class TripDetailsActivity extends AppCompatActivity
         } catch (Exception ignored) {
         }
 
-        // Group trips show all 8 tabs; Personal trips hide Members & Settlement
         binding.tabMembers.setVisibility(trip.isGroup() ? View.VISIBLE : View.GONE);
         binding.tabSettlement.setVisibility(trip.isGroup() ? View.VISIBLE : View.GONE);
-
         binding.fabTripAddExpense.setVisibility(trip.isCompleted() ? View.GONE : View.VISIBLE);
-
-        selectTab(activeTab);
     }
 
     private void setupTabClicks() {
@@ -162,7 +170,7 @@ public class TripDetailsActivity extends AppCompatActivity
         if (tab == TAB_OVERVIEW) {
             target = TripOverviewFragment.newInstance(tripId);
         } else if (tab == TAB_EXPENSES) {
-            target = PlaceholderFragment.newInstance("Expenses", "Expense list & add/edit coming on Day 10");
+            target = TripExpensesFragment.newInstance(tripId);
         } else if (tab == TAB_MEMBERS) {
             target = PlaceholderFragment.newInstance("Members", "Member paid, shares & profiles coming on Day 12");
         } else if (tab == TAB_BILLS) {
@@ -215,8 +223,6 @@ public class TripDetailsActivity extends AppCompatActivity
         });
         popup.show();
     }
-
-    // ==================== OverviewActions ====================
 
     @Override
     public void onActionEditTrip() {

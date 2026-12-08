@@ -27,6 +27,7 @@ import com.travelbudget.app.ui.PlaceholderFragment;
 import com.travelbudget.app.ui.TripDetailsActivity;
 import com.travelbudget.app.ui.TripsFragment;
 import com.travelbudget.app.utils.NotificationsSheet;
+import com.travelbudget.app.utils.QuickAddSheet;
 import com.travelbudget.app.utils.SecurityUtils;
 
 /**
@@ -113,7 +114,7 @@ public class MainActivity extends AppCompatActivity
         binding.navSettings.setOnClickListener(v -> selectTab(TAB_SETTINGS));
 
         binding.fabAddExpense.setOnClickListener(v ->
-                Toast.makeText(this, "Quick Add Expense (Coming on Day 10)", Toast.LENGTH_SHORT).show()
+                QuickAddSheet.show(this, () -> selectTab(currentTab))
         );
     }
 
