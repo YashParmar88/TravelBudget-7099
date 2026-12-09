@@ -34,6 +34,7 @@ import com.travelbudget.app.model.Category;
 import com.travelbudget.app.model.Expense;
 import com.travelbudget.app.model.Member;
 import com.travelbudget.app.model.Trip;
+import com.travelbudget.app.utils.CategoryEditorSheet;
 import com.travelbudget.app.utils.DateUtils;
 import com.travelbudget.app.utils.MoneyUtils;
 
@@ -285,7 +286,13 @@ public class AddEditExpenseActivity extends AppCompatActivity {
 
         tile.setOnClickListener(v -> {
             if (isCustomTile) {
-                Toast.makeText(this, "Custom categories manager coming on Day 11!", Toast.LENGTH_SHORT).show();
+                CategoryEditorSheet.show(this, null, newId -> {
+                    categories = tripDao.getAllCategories();
+                    if (newId > 0) {
+                        selectedCategoryId = newId;
+                    }
+                    renderCategoryGrid();
+                });
             } else {
                 selectedCategoryId = cat.getId();
                 renderCategoryGrid();

@@ -80,6 +80,55 @@ public class TripDao {
         return list;
     }
 
+    public boolean categoryNameExists(String name, long excludeId) {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        String sql = "SELECT COUNT(*) FROM " + Categories.TABLE
+                + " WHERE LOWER(" + Categories.COL_NAME + ") = LOWER(?) AND " + Categories.COL_ID + " != ?";
+        try (Cursor c = db.rawQuery(sql, new String[]{name.trim(), String.valueOf(excludeId)})) {
+            if (c.moveToFirst()) return c.getInt(0) > 0;
+        }
+        return false;
+    }
+
+    public long insertCategory(Category cat) {
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put(Categories.COL_NAME, cat.getName().trim());
+        cv.put(Categories.COL_ICON, cat.getIcon());
+        cv.put(Categories.COL_COLOR, cat.getColor());
+        cv.put(Categories.COL_IS_DEFAULT, 0);
+        return db.insert(Categories.TABLE, null, cv);
+    }
+
+    public int updateCategory(Category cat) {
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put(Categories.COL_NAME, cat.getName().trim());
+        cv.put(Categories.COL_ICON, cat.getIcon());
+        cv.put(Categories.COL_COLOR, cat.getColor());
+        return db.update(Categories.TABLE, cv,
+                Categories.COL_ID + " = ? AND " + Categories.COL_IS_DEFAULT + " = 0",
+                new String[]{String.valueOf(cat.getId())});
+    }
+
+    public void deleteCategoryAndMoveExpenses(long oldCategoryId, long targetCategoryId) {
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            ContentValues cv = new ContentValues();
+            cv.put(Expenses.COL_CATEGORY_ID, targetCategoryId);
+            db.update(Expenses.TABLE, cv, Expenses.COL_CATEGORY_ID + " = ?",
+                    new String[]{String.valueOf(oldCategoryId)});
+
+            db.delete(Categories.TABLE,
+                    Categories.COL_ID + " = ? AND " + Categories.COL_IS_DEFAULT + " = 0",
+                    new String[]{String.valueOf(oldCategoryId)});
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
     // ==================== MEMBERS ====================
 
     public List<Member> getMembersByTrip(long tripId) {
