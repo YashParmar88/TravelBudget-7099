@@ -13,12 +13,13 @@ import com.travelbudget.app.data.db.DbContract.Receipts;
 import com.travelbudget.app.data.db.DbContract.Trips;
 import com.travelbudget.app.model.Category;
 import com.travelbudget.app.model.Expense;
+import com.travelbudget.app.model.Member;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * TravelBudget - DAO for Expenses, Participant Shares & Undo Restore
+ * TravelBudget - DAO for Expenses, Participant Shares & Member Summaries
  * @author Yash Parmar
  */
 public class ExpenseDao {
@@ -118,6 +119,86 @@ public class ExpenseDao {
         return list;
     }
 
+    public List<Expense> getExpensesPaidByMember(long tripId, long memberId) {
+        List<Expense> list = new ArrayList<>();
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        String sql = baseSelectQuery()
+                + " WHERE e." + Expenses.COL_TRIP_ID + " = ? AND e." + Expenses.COL_PAYER_MEMBER_ID + " = ?"
+                + " ORDER BY e." + Expenses.COL_DATE_TIME + " DESC";
+        try (Cursor c = db.rawQuery(sql, new String[]{String.valueOf(tripId), String.valueOf(memberId)})) {
+            while (c.moveToNext()) {
+                list.add(mapExpense(c));
+            }
+        }
+        return list;
+    }
+
+    public List<Expense> getExpensesByMemberParticipation(long tripId, long memberId, boolean onlyPersonal) {
+        List<Expense> list = new ArrayList<>();
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        String splitCond = onlyPersonal
+                ? "e." + Expenses.COL_SPLIT_TYPE + " = 'personal'"
+                : "e." + Expenses.COL_SPLIT_TYPE + " != 'personal'";
+        String sql = baseSelectQuery()
+                + " INNER JOIN " + ExpenseParticipants.TABLE + " ep ON ep." + ExpenseParticipants.COL_EXPENSE_ID + " = e." + Expenses.COL_ID
+                + " WHERE e." + Expenses.COL_TRIP_ID + " = ? AND ep." + ExpenseParticipants.COL_MEMBER_ID + " = ? AND " + splitCond
+                + " ORDER BY e." + Expenses.COL_DATE_TIME + " DESC";
+        try (Cursor c = db.rawQuery(sql, new String[]{String.valueOf(tripId), String.valueOf(memberId)})) {
+            while (c.moveToNext()) {
+                list.add(mapExpense(c));
+            }
+        }
+        return list;
+    }
+
+    public List<Member> getMemberSummariesForTrip(long tripId) {
+        List<Member> list = new ArrayList<>();
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        String sql = "SELECT m.*, "
+                + "COALESCE((SELECT SUM(e." + Expenses.COL_AMOUNT + ") FROM " + Expenses.TABLE + " e "
+                + "WHERE e." + Expenses.COL_TRIP_ID + " = m." + Members.COL_TRIP_ID + " AND e." + Expenses.COL_PAYER_MEMBER_ID + " = m." + Members.COL_ID + "), 0) AS paid_paise, "
+                + "COALESCE((SELECT SUM(ep." + ExpenseParticipants.COL_SHARE_AMOUNT + ") FROM " + ExpenseParticipants.TABLE + " ep "
+                + "INNER JOIN " + Expenses.TABLE + " e ON ep." + ExpenseParticipants.COL_EXPENSE_ID + " = e." + Expenses.COL_ID + " "
+                + "WHERE e." + Expenses.COL_TRIP_ID + " = m." + Members.COL_TRIP_ID + " AND ep." + ExpenseParticipants.COL_MEMBER_ID + " = m." + Members.COL_ID + "), 0) AS share_paise "
+                + "FROM " + Members.TABLE + " m "
+                + "WHERE m." + Members.COL_TRIP_ID + " = ? "
+                + "ORDER BY m." + Members.COL_IS_ORGANIZER + " DESC, m." + Members.COL_ID + " ASC";
+        try (Cursor c = db.rawQuery(sql, new String[]{String.valueOf(tripId)})) {
+            while (c.moveToNext()) {
+                Member m = new Member();
+                m.setId(c.getLong(c.getColumnIndexOrThrow(Members.COL_ID)));
+                m.setTripId(c.getLong(c.getColumnIndexOrThrow(Members.COL_TRIP_ID)));
+                m.setName(c.getString(c.getColumnIndexOrThrow(Members.COL_NAME)));
+                m.setColor(c.getString(c.getColumnIndexOrThrow(Members.COL_COLOR)));
+                m.setOrganizer(c.getInt(c.getColumnIndexOrThrow(Members.COL_IS_ORGANIZER)) == 1);
+                m.setPaidPaise(c.getLong(c.getColumnIndexOrThrow("paid_paise")));
+                m.setSharePaise(c.getLong(c.getColumnIndexOrThrow("share_paise")));
+                list.add(m);
+            }
+        }
+        return list;
+    }
+
+    /**
+     * Returns [sharedPaise, personalPaise] for a group trip
+     */
+    public long[] getSharedVsPersonalTotals(long tripId) {
+        long shared = 0L;
+        long personal = 0L;
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        String sql = "SELECT "
+                + "COALESCE(SUM(CASE WHEN " + Expenses.COL_SPLIT_TYPE + " != 'personal' THEN " + Expenses.COL_AMOUNT + " ELSE 0 END), 0), "
+                + "COALESCE(SUM(CASE WHEN " + Expenses.COL_SPLIT_TYPE + " = 'personal' THEN " + Expenses.COL_AMOUNT + " ELSE 0 END), 0) "
+                + "FROM " + Expenses.TABLE + " WHERE " + Expenses.COL_TRIP_ID + " = ?";
+        try (Cursor c = db.rawQuery(sql, new String[]{String.valueOf(tripId)})) {
+            if (c.moveToFirst()) {
+                shared = c.getLong(0);
+                personal = c.getLong(1);
+            }
+        }
+        return new long[]{shared, personal};
+    }
+
     public List<ParticipantShare> getParticipantShares(long expenseId) {
         List<ParticipantShare> list = new ArrayList<>();
         SQLiteDatabase db = dbHelper.getReadableDatabase();
@@ -134,9 +215,6 @@ public class ExpenseDao {
         return list;
     }
 
-    /**
-     * Returns up to 5 most recently used categories (fallback to first 5 default categories)
-     */
     public List<Category> getRecentCategories(int limit) {
         List<Category> all = tripDao.getAllCategories();
         List<Category> result = new ArrayList<>();
@@ -170,9 +248,6 @@ public class ExpenseDao {
         return result;
     }
 
-    /**
-     * Equal split helper with exact paise remainder distribution to first participants
-     */
     public static List<ParticipantShare> buildEqualShares(long totalPaise, List<Long> memberIds) {
         List<ParticipantShare> list = new ArrayList<>();
         if (memberIds == null || memberIds.isEmpty()) return list;

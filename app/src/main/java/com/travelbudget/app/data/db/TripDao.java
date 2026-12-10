@@ -165,6 +165,42 @@ public class TripDao {
         return false;
     }
 
+    public long insertSingleMember(long tripId, Member m) {
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put(Members.COL_TRIP_ID, tripId);
+        cv.put(Members.COL_NAME, m.getName().trim());
+        cv.put(Members.COL_COLOR, m.getColor());
+        cv.put(Members.COL_IS_ORGANIZER, m.isOrganizer() ? 1 : 0);
+        return db.insert(Members.TABLE, null, cv);
+    }
+
+    public int updateSingleMember(Member m) {
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put(Members.COL_NAME, m.getName().trim());
+        cv.put(Members.COL_COLOR, m.getColor());
+        cv.put(Members.COL_IS_ORGANIZER, m.isOrganizer() ? 1 : 0);
+        return db.update(Members.TABLE, cv, Members.COL_ID + " = ?",
+                new String[]{String.valueOf(m.getId())});
+    }
+
+    public int deleteSingleMember(long memberId) {
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        return db.delete(Members.TABLE, Members.COL_ID + " = ?",
+                new String[]{String.valueOf(memberId)});
+    }
+
+    public boolean memberNameExists(long tripId, String name, long excludeMemberId) {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        String sql = "SELECT COUNT(*) FROM " + Members.TABLE
+                + " WHERE " + Members.COL_TRIP_ID + " = ? AND LOWER(" + Members.COL_NAME + ") = LOWER(?) AND " + Members.COL_ID + " != ?";
+        try (Cursor c = db.rawQuery(sql, new String[]{String.valueOf(tripId), name.trim(), String.valueOf(excludeMemberId)})) {
+            if (c.moveToFirst()) return c.getInt(0) > 0;
+        }
+        return false;
+    }
+
     // ==================== TRIP CHECKLIST COUNTS ====================
 
     public int getLinkedBillsCountForTrip(long tripId) {
