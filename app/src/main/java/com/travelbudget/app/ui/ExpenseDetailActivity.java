@@ -4,6 +4,9 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -24,8 +27,10 @@ import com.travelbudget.app.model.Trip;
 import com.travelbudget.app.utils.DateUtils;
 import com.travelbudget.app.utils.MoneyUtils;
 
+import java.util.List;
+
 /**
- * TravelBudget - Expense Detail Screen (View, Edit, Delete, Flag/Review)
+ * TravelBudget - Expense Detail Screen (View, Shares Breakdown, Edit, Delete, Flag/Review)
  * @author Yash Parmar
  */
 public class ExpenseDetailActivity extends AppCompatActivity {
@@ -149,13 +154,47 @@ public class ExpenseDetailActivity extends AppCompatActivity {
                     : (Expense.SPLIT_CUSTOM.equals(expense.getSplitType()) ? "Custom" : "Equal")
                       + " · " + expense.getParticipantCount() + " people";
             binding.tvDetailSplit.setText(splitLbl);
+
+            List<ExpenseDao.ParticipantShare> shares = expenseDao.getParticipantShares(expenseId);
+            if (!shares.isEmpty()) {
+                binding.cardDetailShares.setVisibility(View.VISIBLE);
+                binding.layoutDetailShares.removeAllViews();
+                for (ExpenseDao.ParticipantShare ps : shares) {
+                    LinearLayout row = new LinearLayout(this);
+                    row.setOrientation(LinearLayout.HORIZONTAL);
+                    row.setPadding(0, dp(4), 0, dp(4));
+
+                    TextView tvName = new TextView(this);
+                    tvName.setText(ps.memberName);
+                    tvName.setTextSize(14f);
+                    tvName.setTextColor(ContextCompat.getColor(this, R.color.text_muted));
+                    tvName.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+                    TextView tvShare = new TextView(this);
+                    tvShare.setText(MoneyUtils.format(ps.sharePaise));
+                    tvShare.setTextSize(14f);
+                    tvShare.setTypeface(null, android.graphics.Typeface.BOLD);
+                    tvShare.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+
+                    row.addView(tvName);
+                    row.addView(tvShare);
+                    binding.layoutDetailShares.addView(row);
+                }
+            } else {
+                binding.cardDetailShares.setVisibility(View.GONE);
+            }
         } else {
             binding.rowPaidBy.setVisibility(View.GONE);
             binding.rowSplit.setVisibility(View.GONE);
+            binding.cardDetailShares.setVisibility(View.GONE);
         }
 
         binding.tvDetailPayment.setText(expense.getPaymentMethod());
         String notes = expense.getNotes();
         binding.tvDetailNotes.setText((notes != null && !notes.trim().isEmpty()) ? notes.trim() : "—");
+    }
+
+    private int dp(int val) {
+        return Math.round(val * getResources().getDisplayMetrics().density);
     }
 }

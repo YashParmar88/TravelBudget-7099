@@ -6,10 +6,12 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -40,12 +42,16 @@ import com.travelbudget.app.utils.MoneyUtils;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
- * TravelBudget - Add & Edit Expense Screen (Personal & Group)
+ * TravelBudget - Add & Edit Expense with Full Group Split Engine
+ * Supports Equal (paise rounding), Custom (live remaining check), and Personal splits.
+ *
  * @author Yash Parmar
  */
 public class AddEditExpenseActivity extends AppCompatActivity {
@@ -70,6 +76,7 @@ public class AddEditExpenseActivity extends AppCompatActivity {
     private String selectedPayment = Expense.PAY_UPI;
     private long selectedPayerId = 0L;
     private final Set<Long> selectedParticipantIds = new HashSet<>();
+    private final Map<Long, Long> customSharePaiseMap = new HashMap<>();
     private String selectedSplitType = Expense.SPLIT_EQUAL;
 
     @Override
@@ -153,9 +160,11 @@ public class AddEditExpenseActivity extends AppCompatActivity {
             selectedPayerId = existingExpense.getPayerMemberId();
             selectedSplitType = existingExpense.getSplitType();
             selectedParticipantIds.clear();
+            customSharePaiseMap.clear();
             List<ExpenseDao.ParticipantShare> shares = expenseDao.getParticipantShares(editExpenseId);
             for (ExpenseDao.ParticipantShare ps : shares) {
                 selectedParticipantIds.add(ps.memberId);
+                customSharePaiseMap.put(ps.memberId, ps.sharePaise);
             }
             if (selectedParticipantIds.isEmpty() && !members.isEmpty()) {
                 selectedParticipantIds.add(members.get(0).getId());
@@ -173,9 +182,18 @@ public class AddEditExpenseActivity extends AppCompatActivity {
 
         binding.chipSplitEqual.setOnClickListener(v -> {
             selectedSplitType = Expense.SPLIT_EQUAL;
-            if (selectedParticipantIds.isEmpty()) {
+            if (selectedParticipantIds.isEmpty() && !members.isEmpty()) {
                 for (Member m : members) selectedParticipantIds.add(m.getId());
             }
+            renderGroupSection();
+        });
+
+        binding.chipSplitCustom.setOnClickListener(v -> {
+            selectedSplitType = Expense.SPLIT_CUSTOM;
+            if (selectedParticipantIds.isEmpty() && !members.isEmpty()) {
+                for (Member m : members) selectedParticipantIds.add(m.getId());
+            }
+            seedCustomFromEqualIfEmpty();
             renderGroupSection();
         });
 
@@ -190,7 +208,11 @@ public class AddEditExpenseActivity extends AppCompatActivity {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
                 binding.tvAmountError.setVisibility(View.GONE);
-                updateSplitPreview();
+                if (Expense.SPLIT_CUSTOM.equals(selectedSplitType)) {
+                    updateCustomRemaining();
+                } else {
+                    renderSplitRows();
+                }
             }
             @Override public void afterTextChanged(Editable s) {}
         });
@@ -211,6 +233,35 @@ public class AddEditExpenseActivity extends AppCompatActivity {
                     finish();
                 })
                 .show());
+    }
+
+    private void seedCustomFromEqualIfEmpty() {
+        long total = Math.max(0L, MoneyUtils.parseToPaise(binding.etAmount.getText().toString()));
+        List<Long> orderedIds = getOrderedSelectedIds();
+        boolean hasAnyPositive = false;
+        for (Long id : orderedIds) {
+            Long val = customSharePaiseMap.get(id);
+            if (val != null && val > 0) {
+                hasAnyPositive = true;
+                break;
+            }
+        }
+        if (!hasAnyPositive && total > 0 && !orderedIds.isEmpty()) {
+            List<ExpenseDao.ParticipantShare> eq = ExpenseDao.buildEqualShares(total, orderedIds);
+            for (ExpenseDao.ParticipantShare ps : eq) {
+                customSharePaiseMap.put(ps.memberId, ps.sharePaise);
+            }
+        }
+    }
+
+    private List<Long> getOrderedSelectedIds() {
+        List<Long> ids = new ArrayList<>();
+        for (Member m : members) {
+            if (selectedParticipantIds.contains(m.getId())) {
+                ids.add(m.getId());
+            }
+        }
+        return ids;
     }
 
     private void renderCategoryGrid() {
@@ -247,8 +298,7 @@ public class AddEditExpenseActivity extends AppCompatActivity {
 
         LinearLayout iconBox = new LinearLayout(this);
         iconBox.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams boxLp = new LinearLayout.LayoutParams(dp(34), dp(34));
-        iconBox.setLayoutParams(boxLp);
+        iconBox.setLayoutParams(new LinearLayout.LayoutParams(dp(34), dp(34)));
         GradientDrawable boxBg = new GradientDrawable();
         boxBg.setCornerRadius(dp(10));
         try {
@@ -288,9 +338,7 @@ public class AddEditExpenseActivity extends AppCompatActivity {
             if (isCustomTile) {
                 CategoryEditorSheet.show(this, null, newId -> {
                     categories = tripDao.getAllCategories();
-                    if (newId > 0) {
-                        selectedCategoryId = newId;
-                    }
+                    if (newId > 0) selectedCategoryId = newId;
                     renderCategoryGrid();
                 });
             } else {
@@ -371,23 +419,130 @@ public class AddEditExpenseActivity extends AppCompatActivity {
             binding.layoutParticipantChips.addView(chip);
         }
 
-        boolean isPersonalSplit = Expense.SPLIT_PERSONAL.equals(selectedSplitType);
-        styleChip(binding.chipSplitEqual, !isPersonalSplit);
-        styleChip(binding.chipSplitPersonal, isPersonalSplit);
-        updateSplitPreview();
+        styleChip(binding.chipSplitEqual, Expense.SPLIT_EQUAL.equals(selectedSplitType));
+        styleChip(binding.chipSplitCustom, Expense.SPLIT_CUSTOM.equals(selectedSplitType));
+        styleChip(binding.chipSplitPersonal, Expense.SPLIT_PERSONAL.equals(selectedSplitType));
+
+        renderSplitRows();
     }
 
-    private void updateSplitPreview() {
+    private void renderSplitRows() {
         if (!trip.isGroup()) return;
-        long paise = MoneyUtils.parseToPaise(binding.etAmount.getText().toString());
-        int count = Math.max(1, selectedParticipantIds.size());
-        if (Expense.SPLIT_PERSONAL.equals(selectedSplitType)) {
-            binding.tvSplitPreview.setText("Personal expense (1 participant · Custom split coming on Day 13)");
-        } else if (paise > 0) {
-            long each = paise / count;
-            binding.tvSplitPreview.setText("Equal split among " + count + " members · ~" + MoneyUtils.format(each) + " each");
+        binding.layoutSplitRows.removeAllViews();
+
+        long totalPaise = Math.max(0L, MoneyUtils.parseToPaise(binding.etAmount.getText().toString()));
+        List<Long> orderedIds = getOrderedSelectedIds();
+
+        if (Expense.SPLIT_CUSTOM.equals(selectedSplitType)) {
+            binding.rowRemainingAssign.setVisibility(View.VISIBLE);
+            binding.tvSplitPreview.setText("Enter each participant's share until Remaining = ₹0");
+
+            for (Member m : members) {
+                if (!selectedParticipantIds.contains(m.getId())) continue;
+                LinearLayout row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setPadding(0, dp(4), 0, dp(4));
+
+                TextView tvName = new TextView(this);
+                tvName.setText(m.getName());
+                tvName.setTextSize(14f);
+                tvName.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+                tvName.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+                EditText etShare = new EditText(this);
+                etShare.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+                etShare.setHint("₹0");
+                etShare.setHintTextColor(ContextCompat.getColor(this, R.color.text_muted));
+                etShare.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+                etShare.setTextSize(14f);
+                etShare.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+                etShare.setBackgroundResource(R.drawable.bg_input);
+                etShare.setPadding(dp(12), dp(8), dp(12), dp(8));
+                etShare.setLayoutParams(new LinearLayout.LayoutParams(dp(120), dp(44)));
+
+                long existingShare = customSharePaiseMap.containsKey(m.getId()) ? customSharePaiseMap.get(m.getId()) : 0L;
+                if (existingShare > 0) {
+                    etShare.setText(MoneyUtils.paiseToInputString(existingShare));
+                }
+
+                final long mId = m.getId();
+                etShare.addTextChangedListener(new TextWatcher() {
+                    @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                    @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                        long val = MoneyUtils.parseToPaise(s.toString());
+                        customSharePaiseMap.put(mId, Math.max(0L, val));
+                        updateCustomRemaining();
+                    }
+                    @Override public void afterTextChanged(Editable s) {}
+                });
+
+                row.addView(tvName);
+                row.addView(etShare);
+                binding.layoutSplitRows.addView(row);
+            }
+            updateCustomRemaining();
         } else {
-            binding.tvSplitPreview.setText("Equal split among " + count + " members (Custom split coming on Day 13)");
+            binding.rowRemainingAssign.setVisibility(View.GONE);
+            List<ExpenseDao.ParticipantShare> eqShares = ExpenseDao.buildEqualShares(totalPaise, orderedIds);
+            Map<Long, Long> shareById = new HashMap<>();
+            for (ExpenseDao.ParticipantShare ps : eqShares) {
+                shareById.put(ps.memberId, ps.sharePaise);
+            }
+
+            for (Member m : members) {
+                if (!selectedParticipantIds.contains(m.getId())) continue;
+                LinearLayout row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setPadding(0, dp(4), 0, dp(4));
+
+                TextView tvName = new TextView(this);
+                tvName.setText(m.getName());
+                tvName.setTextSize(14f);
+                tvName.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+                tvName.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+                long shareVal = shareById.containsKey(m.getId()) ? shareById.get(m.getId()) : 0L;
+                TextView tvAmt = new TextView(this);
+                tvAmt.setText(MoneyUtils.format(shareVal));
+                tvAmt.setTextSize(14f);
+                tvAmt.setTypeface(null, android.graphics.Typeface.BOLD);
+                tvAmt.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+
+                row.addView(tvName);
+                row.addView(tvAmt);
+                binding.layoutSplitRows.addView(row);
+            }
+
+            if (Expense.SPLIT_PERSONAL.equals(selectedSplitType)) {
+                binding.tvSplitPreview.setText("Personal expense (1 participant)");
+            } else {
+                binding.tvSplitPreview.setText("Equal split among " + orderedIds.size() + " selected participants");
+            }
+        }
+    }
+
+    private long getRemainingCustomPaise() {
+        long totalPaise = Math.max(0L, MoneyUtils.parseToPaise(binding.etAmount.getText().toString()));
+        long assigned = 0L;
+        for (Long mId : selectedParticipantIds) {
+            Long val = customSharePaiseMap.get(mId);
+            if (val != null) assigned += val;
+        }
+        return totalPaise - assigned;
+    }
+
+    private void updateCustomRemaining() {
+        long rem = getRemainingCustomPaise();
+        if (rem == 0) {
+            binding.tvRemainingValue.setText("₹0");
+            binding.tvRemainingValue.setTextColor(ContextCompat.getColor(this, R.color.success));
+        } else if (rem > 0) {
+            binding.tvRemainingValue.setText(MoneyUtils.format(rem) + " left");
+            binding.tvRemainingValue.setTextColor(ContextCompat.getColor(this, R.color.warning_light));
+        } else {
+            binding.tvRemainingValue.setText("Over by " + MoneyUtils.format(Math.abs(rem)));
+            binding.tvRemainingValue.setTextColor(ContextCompat.getColor(this, R.color.danger));
         }
     }
 
@@ -419,6 +574,16 @@ public class AddEditExpenseActivity extends AppCompatActivity {
             return;
         }
 
+        if (trip.isGroup() && Expense.SPLIT_CUSTOM.equals(selectedSplitType)) {
+            long rem = getRemainingCustomPaise();
+            if (rem != 0) {
+                Toast.makeText(this,
+                        "Custom shares must equal total amount (Remaining: " + MoneyUtils.format(rem) + ")",
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
+        }
+
         long tripStart = DateUtils.startOfDay(trip.getStartDate());
         long tripEnd = DateUtils.endOfDay(trip.getEndDate());
         if (selectedDateTimeMs < tripStart || selectedDateTimeMs > tripEnd) {
@@ -448,8 +613,18 @@ public class AddEditExpenseActivity extends AppCompatActivity {
         if (trip.isGroup()) {
             exp.setPayerMemberId(selectedPayerId);
             exp.setSplitType(selectedSplitType);
-            List<Long> partList = new ArrayList<>(selectedParticipantIds);
-            shares = ExpenseDao.buildEqualShares(paise, partList);
+            List<Long> orderedIds = getOrderedSelectedIds();
+
+            if (Expense.SPLIT_CUSTOM.equals(selectedSplitType)) {
+                for (Long mId : orderedIds) {
+                    long s = customSharePaiseMap.containsKey(mId) ? customSharePaiseMap.get(mId) : 0L;
+                    if (s > 0) {
+                        shares.add(new ExpenseDao.ParticipantShare(mId, "", s));
+                    }
+                }
+            } else {
+                shares = ExpenseDao.buildEqualShares(paise, orderedIds);
+            }
         } else {
             exp.setPayerMemberId(0L);
             exp.setSplitType(Expense.SPLIT_PERSONAL);

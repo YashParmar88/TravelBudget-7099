@@ -191,7 +191,7 @@
             android:paddingHorizontal="14dp"
             android:textColorHint="@color/text_muted" />
 
-        <!-- Group Split Card (Visible only for Group trips) -->
+        <!-- Group Split Card (Equal | Custom | Personal) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardGroupSplit"
             style="@style/TravelBudget.Card"
@@ -245,10 +245,11 @@
                         android:orientation="horizontal" />
                 </HorizontalScrollView>
 
+                <!-- Split Type: Equal | Custom | Personal -->
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="14dp"
                     android:orientation="horizontal">
 
                     <TextView
@@ -264,6 +265,18 @@
                         android:textSize="13sp" />
 
                     <TextView
+                        android:id="@+id/chipSplitCustom"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/bg_chip_selector"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
+                        android:paddingHorizontal="18dp"
+                        android:text="Custom"
+                        android:textSize="13sp" />
+
+                    <TextView
                         android:id="@+id/chipSplitPersonal"
                         android:layout_width="wrap_content"
                         android:layout_height="48dp"
@@ -275,13 +288,48 @@
                         android:textSize="13sp" />
                 </LinearLayout>
 
+                <!-- Per-Participant Share Rows -->
+                <LinearLayout
+                    android:id="@+id/layoutSplitRows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="vertical" />
+
+                <!-- Remaining to assign row (Custom Split) -->
+                <LinearLayout
+                    android:id="@+id/rowRemainingAssign"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <TextView
+                        style="@style/TravelBudget.Text.Muted"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Remaining to assign"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tvRemainingValue"
+                        style="@style/TravelBudget.Text.Body"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="₹0"
+                        android:textColor="@color/success"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
                 <TextView
                     android:id="@+id/tvSplitPreview"
                     style="@style/TravelBudget.Text.Muted"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Equal split among 4 members"
+                    android:text="Equal split"
                     android:textColor="@color/accent"
                     android:textSize="12sp" />
             </LinearLayout>
