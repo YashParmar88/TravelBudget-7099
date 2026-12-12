@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.travelbudget.app.data.db.SettlementDao;
 import com.travelbudget.app.data.db.TripDao;
 import com.travelbudget.app.databinding.FragmentTripOverviewBinding;
 import com.travelbudget.app.model.Trip;
@@ -33,6 +34,7 @@ public class TripOverviewFragment extends Fragment {
 
     private FragmentTripOverviewBinding binding;
     private TripDao tripDao;
+    private SettlementDao settlementDao;
     private OverviewActions actions;
     private long tripId;
 
@@ -64,6 +66,7 @@ public class TripOverviewFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         tripDao = new TripDao(requireContext());
+        settlementDao = new SettlementDao(requireContext());
         tripId = getArguments() != null ? getArguments().getLong(ARG_TRIP_ID, -1L) : -1L;
 
         binding.btnActionEditTrip.setOnClickListener(v -> {
@@ -94,10 +97,11 @@ public class TripOverviewFragment extends Fragment {
         if (trip == null) return;
 
         if (trip.isGroup()) {
+            int pendingCount = settlementDao.getPendingTransfers(tripId).size();
             binding.rowOverviewMembers.setVisibility(View.VISIBLE);
             binding.rowOverviewSettlements.setVisibility(View.VISIBLE);
             binding.tvOverviewMembers.setText(String.valueOf(trip.getMemberCount()));
-            binding.tvOverviewPendingSettle.setText(String.valueOf(trip.getPendingSettlementCount()));
+            binding.tvOverviewPendingSettle.setText(String.valueOf(pendingCount));
             binding.tvActionEditLabel.setText("Edit trip & members");
         } else {
             binding.rowOverviewMembers.setVisibility(View.GONE);

@@ -180,7 +180,7 @@ public class TripDetailsActivity extends AppCompatActivity
         } else if (tab == TAB_ANALYTICS) {
             target = PlaceholderFragment.newInstance("Analytics", "Budget & charts coming on Day 18–19");
         } else if (tab == TAB_SETTLEMENT) {
-            target = PlaceholderFragment.newInstance("Settlement", "Who owes whom & payments coming on Day 14");
+            target = TripSettlementFragment.newInstance(tripId);
         } else {
             target = PlaceholderFragment.newInstance("Report", "PDF Closing Report & WhatsApp share coming on Day 21");
         }

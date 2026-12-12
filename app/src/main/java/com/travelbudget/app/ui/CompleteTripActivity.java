@@ -14,6 +14,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.travelbudget.app.R;
+import com.travelbudget.app.data.db.SettlementDao;
 import com.travelbudget.app.data.db.TripDao;
 import com.travelbudget.app.databinding.ActivityCompleteTripBinding;
 import com.travelbudget.app.model.Trip;
@@ -29,6 +30,7 @@ public class CompleteTripActivity extends AppCompatActivity {
 
     private ActivityCompleteTripBinding binding;
     private TripDao tripDao;
+    private SettlementDao settlementDao;
     private long tripId;
 
     @Override
@@ -49,6 +51,7 @@ public class CompleteTripActivity extends AppCompatActivity {
         });
 
         tripDao = new TripDao(this);
+        settlementDao = new SettlementDao(this);
         tripId = getIntent().getLongExtra(EXTRA_TRIP_ID, -1L);
         if (tripId <= 0) {
             finish();
@@ -75,7 +78,7 @@ public class CompleteTripActivity extends AppCompatActivity {
         int totalExpenses = trip.getExpenseCount();
         int linkedBills = tripDao.getLinkedBillsCountForTrip(tripId);
         int flaggedCount = tripDao.getFlaggedExpenseCountForTrip(tripId);
-        int pendingSettle = trip.getPendingSettlementCount();
+        int pendingSettle = trip.isGroup() ? settlementDao.getPendingTransfers(tripId).size() : 0;
 
         binding.tvBillsStatusCount.setText(linkedBills + " of " + totalExpenses);
         boolean billsOk = totalExpenses == 0 || linkedBills >= totalExpenses;

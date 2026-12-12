@@ -75,6 +75,14 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.BalancesActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.SettlementHistoryActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".MainActivity"
             android:exported="false" />
 
