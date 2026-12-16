@@ -50,14 +50,13 @@ import java.util.Set;
 
 /**
  * TravelBudget - Add & Edit Expense with Full Group Split Engine
- * Supports Equal (paise rounding), Custom (live remaining check), and Personal splits.
- *
  * @author Yash Parmar
  */
 public class AddEditExpenseActivity extends AppCompatActivity {
 
     public static final String EXTRA_TRIP_ID = "extra_trip_id";
     public static final String EXTRA_EXPENSE_ID = "extra_expense_id";
+    public static final String EXTRA_DEFAULT_DATE_MS = "extra_default_date_ms";
 
     private ActivityAddEditExpenseBinding binding;
     private TripDao tripDao;
@@ -112,7 +111,8 @@ public class AddEditExpenseActivity extends AppCompatActivity {
         if (!categories.isEmpty()) {
             selectedCategoryId = categories.get(0).getId();
         }
-        selectedDateTimeMs = System.currentTimeMillis();
+        long defaultDate = getIntent().getLongExtra(EXTRA_DEFAULT_DATE_MS, 0L);
+        selectedDateTimeMs = defaultDate > 0 ? defaultDate : System.currentTimeMillis();
         selectedPayment = tripDao.getSetting("last_payment_method", Expense.PAY_UPI);
 
         if (trip.isGroup()) {
