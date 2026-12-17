@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -16,6 +20,16 @@
         <meta-data
             android:name="com.travelbudget.app.author"
             android:value="Yash Parmar" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <activity
             android:name=".ui.SplashActivity"
@@ -80,6 +94,10 @@
 
         <activity
             android:name=".ui.SettlementHistoryActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.ReviewPhotoActivity"
             android:exported="false" />
 
         <activity

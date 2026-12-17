@@ -1,9 +1,13 @@
 package com.travelbudget.app.ui;
 
+import android.Manifest;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputType;
@@ -20,16 +24,22 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.SystemBarStyle;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.button.MaterialButton;
 import com.travelbudget.app.R;
 import com.travelbudget.app.adapters.ExpenseAdapter;
 import com.travelbudget.app.data.db.ExpenseDao;
+import com.travelbudget.app.data.db.ReceiptDao;
 import com.travelbudget.app.data.db.TripDao;
 import com.travelbudget.app.databinding.ActivityAddEditExpenseBinding;
 import com.travelbudget.app.model.Category;
@@ -38,8 +48,10 @@ import com.travelbudget.app.model.Member;
 import com.travelbudget.app.model.Trip;
 import com.travelbudget.app.utils.CategoryEditorSheet;
 import com.travelbudget.app.utils.DateUtils;
+import com.travelbudget.app.utils.ImageUtils;
 import com.travelbudget.app.utils.MoneyUtils;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
@@ -49,7 +61,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * TravelBudget - Add & Edit Expense with Full Group Split Engine
+ * TravelBudget - Add & Edit Expense with Split Engine & Bill Photo Attachment
  * @author Yash Parmar
  */
 public class AddEditExpenseActivity extends AppCompatActivity {
@@ -61,6 +73,7 @@ public class AddEditExpenseActivity extends AppCompatActivity {
     private ActivityAddEditExpenseBinding binding;
     private TripDao tripDao;
     private ExpenseDao expenseDao;
+    private ReceiptDao receiptDao;
 
     private long tripId;
     private long editExpenseId = -1L;
@@ -77,6 +90,50 @@ public class AddEditExpenseActivity extends AppCompatActivity {
     private final Set<Long> selectedParticipantIds = new HashSet<>();
     private final Map<Long, Long> customSharePaiseMap = new HashMap<>();
     private String selectedSplitType = Expense.SPLIT_EQUAL;
+
+    private Uri cameraOutputUri;
+    private String lastSourceMode = "gallery";
+    private String pendingReceiptPath = null;
+    private boolean receiptRemoved = false;
+
+    private final ActivityResultLauncher<String> cameraPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                if (granted) {
+                    launchCamera();
+                } else {
+                    Toast.makeText(this, "Camera permission denied", Toast.LENGTH_SHORT).show();
+                }
+            });
+
+    private final ActivityResultLauncher<Uri> takePictureLauncher =
+            registerForActivityResult(new ActivityResultContracts.TakePicture(), success -> {
+                if (success && cameraOutputUri != null) {
+                    openReviewPhoto(cameraOutputUri);
+                }
+            });
+
+    private final ActivityResultLauncher<String> pickGalleryLauncher =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                if (uri != null) {
+                    openReviewPhoto(uri);
+                }
+            });
+
+    private final ActivityResultLauncher<Intent> reviewPhotoLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    pendingReceiptPath = result.getData().getStringExtra(ReviewPhotoActivity.EXTRA_RESULT_PATH);
+                    receiptRemoved = false;
+                    updateBillButtonState();
+                } else if (result.getResultCode() == ReviewPhotoActivity.RESULT_RETAKE) {
+                    if ("camera".equals(lastSourceMode)) {
+                        checkCameraAndLaunch();
+                    } else {
+                        lastSourceMode = "gallery";
+                        pickGalleryLauncher.launch("image/*");
+                    }
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -97,6 +154,7 @@ public class AddEditExpenseActivity extends AppCompatActivity {
 
         tripDao = new TripDao(this);
         expenseDao = new ExpenseDao(this);
+        receiptDao = new ReceiptDao(this);
 
         tripId = getIntent().getLongExtra(EXTRA_TRIP_ID, -1L);
         editExpenseId = getIntent().getLongExtra(EXTRA_EXPENSE_ID, -1L);
@@ -137,6 +195,7 @@ public class AddEditExpenseActivity extends AppCompatActivity {
         renderDateTime();
         renderPaymentChips();
         renderGroupSection();
+        updateBillButtonState();
     }
 
     private void loadExistingExpense() {
@@ -155,6 +214,7 @@ public class AddEditExpenseActivity extends AppCompatActivity {
         selectedPayment = existingExpense.getPaymentMethod();
         if (existingExpense.getPlace() != null) binding.etPlace.setText(existingExpense.getPlace());
         if (existingExpense.getNotes() != null) binding.etNotes.setText(existingExpense.getNotes());
+        pendingReceiptPath = existingExpense.getReceiptPath();
 
         if (trip.isGroup()) {
             selectedPayerId = existingExpense.getPayerMemberId();
@@ -217,10 +277,7 @@ public class AddEditExpenseActivity extends AppCompatActivity {
             @Override public void afterTextChanged(Editable s) {}
         });
 
-        binding.btnBillPhoto.setOnClickListener(v ->
-                Toast.makeText(this, "Camera & Gallery Bills coming on Day 16!", Toast.LENGTH_SHORT).show()
-        );
-
+        binding.btnBillPhoto.setOnClickListener(v -> showAttachBillSheet());
         binding.btnSaveExpense.setOnClickListener(v -> attemptSave());
 
         binding.btnDeleteExpense.setOnClickListener(v -> new AlertDialog.Builder(this)
@@ -228,11 +285,123 @@ public class AddEditExpenseActivity extends AppCompatActivity {
                 .setMessage("Shares and settlement will be recalculated.")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Delete", (d, w) -> {
+                    receiptDao.removeReceipt(editExpenseId);
                     expenseDao.deleteExpense(editExpenseId);
                     Toast.makeText(this, "Expense deleted", Toast.LENGTH_SHORT).show();
                     finish();
                 })
                 .show());
+    }
+
+    private void showAttachBillSheet() {
+        BottomSheetDialog sheet = new BottomSheetDialog(this);
+        int pad = dp(18);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(ContextCompat.getColor(this, R.color.card_bg));
+        root.setPadding(pad, pad, pad, dp(24));
+
+        TextView title = new TextView(this);
+        title.setText("Attach bill");
+        title.setTextSize(20f);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        title.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+        root.addView(title);
+
+        root.addView(buildSheetOption("Take photo", "Open camera", R.color.primary, v -> {
+            sheet.dismiss();
+            lastSourceMode = "camera";
+            checkCameraAndLaunch();
+        }));
+
+        root.addView(buildSheetOption("Choose from gallery", "Pick an image", R.color.palette_teal, v -> {
+            sheet.dismiss();
+            lastSourceMode = "gallery";
+            pickGalleryLauncher.launch("image/*");
+        }));
+
+        if (pendingReceiptPath != null && !receiptRemoved) {
+            root.addView(buildSheetOption("Remove photo", "Detach bill from expense", R.color.danger_dark, v -> {
+                pendingReceiptPath = null;
+                receiptRemoved = true;
+                updateBillButtonState();
+                sheet.dismiss();
+            }));
+        }
+
+        MaterialButton btnCancel = new MaterialButton(this, null,
+                com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        btnCancel.setText("Cancel");
+        btnCancel.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+        btnCancel.setCornerRadius(dp(14));
+        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
+        cLp.topMargin = dp(14);
+        btnCancel.setLayoutParams(cLp);
+        btnCancel.setOnClickListener(v -> sheet.dismiss());
+        root.addView(btnCancel);
+
+        sheet.setContentView(root);
+        sheet.show();
+    }
+
+    private View buildSheetOption(String title, String sub, int colorRes, View.OnClickListener onClick) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setBackgroundResource(R.drawable.bg_card);
+        row.setPadding(dp(14), dp(12), dp(14), dp(12));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(10);
+        row.setLayoutParams(lp);
+
+        TextView t1 = new TextView(this);
+        t1.setText(title);
+        t1.setTextSize(15f);
+        t1.setTypeface(null, android.graphics.Typeface.BOLD);
+        t1.setTextColor(ContextCompat.getColor(this,
+                colorRes == R.color.danger_dark ? R.color.danger : R.color.text_primary));
+
+        TextView t2 = new TextView(this);
+        t2.setText(sub);
+        t2.setTextSize(12f);
+        t2.setTextColor(ContextCompat.getColor(this, R.color.text_muted));
+        row.addView(t1);
+        row.addView(t2);
+        row.setOnClickListener(onClick);
+        return row;
+    }
+
+    private void checkCameraAndLaunch() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED) {
+            launchCamera();
+        } else {
+            new AlertDialog.Builder(this)
+                    .setTitle("Camera permission")
+                    .setMessage("TravelBudget needs Camera access to capture trip bill photos offline on your device.")
+                    .setNegativeButton("Not now", null)
+                    .setPositiveButton("Allow", (d, w) -> cameraPermissionLauncher.launch(Manifest.permission.CAMERA))
+                    .show();
+        }
+    }
+
+    private void launchCamera() {
+        File camFile = new File(getCacheDir(), "cam_" + System.currentTimeMillis() + ".jpg");
+        cameraOutputUri = FileProvider.getUriForFile(
+                this, getPackageName() + ".fileprovider", camFile);
+        takePictureLauncher.launch(cameraOutputUri);
+    }
+
+    private void openReviewPhoto(Uri uri) {
+        Intent intent = new Intent(this, ReviewPhotoActivity.class);
+        intent.putExtra(ReviewPhotoActivity.EXTRA_IMAGE_URI, uri.toString());
+        reviewPhotoLauncher.launch(intent);
+    }
+
+    private void updateBillButtonState() {
+        boolean hasBill = pendingReceiptPath != null && !receiptRemoved;
+        binding.btnBillPhoto.setText(hasBill ? "Bill attached ✓" : "Bill photo");
     }
 
     private void seedCustomFromEqualIfEmpty() {
@@ -630,14 +799,28 @@ public class AddEditExpenseActivity extends AppCompatActivity {
             exp.setSplitType(Expense.SPLIT_PERSONAL);
         }
 
+        long savedExpId;
         if (existingExpense != null) {
             expenseDao.updateExpense(exp, shares);
+            savedExpId = existingExpense.getId();
             Toast.makeText(this, "Expense updated", Toast.LENGTH_SHORT).show();
         } else {
             exp.setReviewStatus(Expense.REVIEW_PENDING);
-            expenseDao.insertExpense(exp, shares);
+            savedExpId = expenseDao.insertExpense(exp, shares);
             Toast.makeText(this, "Expense saved", Toast.LENGTH_SHORT).show();
         }
+
+        if (savedExpId > 0) {
+            if (receiptRemoved) {
+                receiptDao.removeReceipt(savedExpId);
+            } else if (pendingReceiptPath != null) {
+                String finalPath = ImageUtils.saveFinalTripReceipt(this, pendingReceiptPath, tripId, savedExpId);
+                if (finalPath != null) {
+                    receiptDao.attachReceipt(savedExpId, finalPath);
+                }
+            }
+        }
+
         setResult(RESULT_OK);
         finish();
     }
