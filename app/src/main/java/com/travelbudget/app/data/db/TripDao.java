@@ -310,6 +310,18 @@ public class TripDao {
         }
     }
 
+    public int updateTripBudget(long tripId, String budgetType, long budgetAmountPaise,
+                                int warnPercent, boolean warnExceeded) {
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put(Trips.COL_BUDGET_TYPE, budgetType);
+        cv.put(Trips.COL_BUDGET_AMOUNT, budgetAmountPaise);
+        cv.put(Trips.COL_WARN_PERCENT, warnPercent);
+        cv.put(Trips.COL_WARN_EXCEEDED, warnExceeded ? 1 : 0);
+        return db.update(Trips.TABLE, cv, Trips.COL_ID + " = ?",
+                new String[]{String.valueOf(tripId)});
+    }
+
     public int setTripArchived(long tripId, boolean archived) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         ContentValues cv = new ContentValues();

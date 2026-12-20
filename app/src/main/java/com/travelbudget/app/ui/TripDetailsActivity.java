@@ -11,6 +11,8 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.SystemBarStyle;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -23,11 +25,12 @@ import com.travelbudget.app.R;
 import com.travelbudget.app.data.db.TripDao;
 import com.travelbudget.app.databinding.ActivityTripDetailsBinding;
 import com.travelbudget.app.model.Trip;
+import com.travelbudget.app.utils.BudgetAlertHelper;
 import com.travelbudget.app.utils.DateUtils;
 import com.travelbudget.app.utils.MoneyUtils;
 
 /**
- * TravelBudget - Trip Details Host with 8 Horizontal Tabs & Actions
+ * TravelBudget - Trip Details Host with 8 Horizontal Tabs & Budget Trigger
  * @author Yash Parmar
  */
 public class TripDetailsActivity extends AppCompatActivity
@@ -49,6 +52,13 @@ public class TripDetailsActivity extends AppCompatActivity
     private long tripId;
     private Trip trip;
     private int activeTab = TAB_OVERVIEW;
+
+    private final ActivityResultLauncher<Intent> addExpenseLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), res -> {
+                if (res.getResultCode() == RESULT_OK) {
+                    BudgetAlertHelper.checkAndShowAlertIfNeeded(this, tripId);
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,13 +87,19 @@ public class TripDetailsActivity extends AppCompatActivity
         binding.btnBack.setOnClickListener(v -> finish());
         binding.btnTripMenu.setOnClickListener(this::showTopMenu);
 
+        binding.heroTripCard.setOnClickListener(v -> {
+            Intent intent = new Intent(this, BudgetActivity.class);
+            intent.putExtra(BudgetActivity.EXTRA_TRIP_ID, tripId);
+            startActivity(intent);
+        });
+
         binding.fabTripAddExpense.setOnClickListener(v -> {
             if (trip != null && trip.isCompleted()) {
                 Toast.makeText(this, "Completed trip is locked. Reopen to add expenses.", Toast.LENGTH_SHORT).show();
             } else {
                 Intent intent = new Intent(this, AddEditExpenseActivity.class);
                 intent.putExtra(AddEditExpenseActivity.EXTRA_TRIP_ID, tripId);
-                startActivity(intent);
+                addExpenseLauncher.launch(intent);
             }
         });
 
@@ -178,7 +194,7 @@ public class TripDetailsActivity extends AppCompatActivity
         } else if (tab == TAB_TIMELINE) {
             target = TripTimelineFragment.newInstance(tripId);
         } else if (tab == TAB_ANALYTICS) {
-            target = PlaceholderFragment.newInstance("Analytics", "Budget & charts coming on Day 18–19");
+            target = PlaceholderFragment.newInstance("Analytics", "Budget & charts coming on Day 19");
         } else if (tab == TAB_SETTLEMENT) {
             target = TripSettlementFragment.newInstance(tripId);
         } else {
