@@ -174,7 +174,7 @@ public class TripDetailsActivity extends AppCompatActivity
         } else if (tab == TAB_MEMBERS) {
             target = TripMembersFragment.newInstance(tripId);
         } else if (tab == TAB_BILLS) {
-            target = PlaceholderFragment.newInstance("Bills & Receipts", "Camera/Gallery receipts coming on Day 16–17");
+            target = TripBillsFragment.newInstance(tripId);
         } else if (tab == TAB_TIMELINE) {
             target = TripTimelineFragment.newInstance(tripId);
         } else if (tab == TAB_ANALYTICS) {

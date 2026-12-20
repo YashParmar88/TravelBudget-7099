@@ -207,6 +207,56 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Bill Photo Thumbnail Card (PDF 4 Page 8) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardDetailBill"
+            style="@style/TravelBudget.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TravelBudget.Text.Body"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Bill photo"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvDetailBillFile"
+                        style="@style/TravelBudget.Text.Muted"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Tap to zoom" />
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/ivDetailBillThumb"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@color/surface_input"
+                    android:contentDescription="Bill thumbnail"
+                    android:scaleType="centerCrop" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- Participant Shares Card (Group only) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardDetailShares"

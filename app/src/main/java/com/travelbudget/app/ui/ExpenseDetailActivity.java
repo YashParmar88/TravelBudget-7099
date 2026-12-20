@@ -1,6 +1,8 @@
 package com.travelbudget.app.ui;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
@@ -20,6 +22,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.travelbudget.app.R;
 import com.travelbudget.app.data.db.ExpenseDao;
+import com.travelbudget.app.data.db.ReceiptDao;
 import com.travelbudget.app.data.db.TripDao;
 import com.travelbudget.app.databinding.ActivityExpenseDetailBinding;
 import com.travelbudget.app.model.Expense;
@@ -27,10 +30,11 @@ import com.travelbudget.app.model.Trip;
 import com.travelbudget.app.utils.DateUtils;
 import com.travelbudget.app.utils.MoneyUtils;
 
+import java.io.File;
 import java.util.List;
 
 /**
- * TravelBudget - Expense Detail Screen (View, Shares Breakdown, Edit, Delete, Flag/Review)
+ * TravelBudget - Expense Detail Screen (View, Bill Thumbnail, Shares, Edit, Delete, Flag/Review)
  * @author Yash Parmar
  */
 public class ExpenseDetailActivity extends AppCompatActivity {
@@ -39,6 +43,7 @@ public class ExpenseDetailActivity extends AppCompatActivity {
 
     private ActivityExpenseDetailBinding binding;
     private ExpenseDao expenseDao;
+    private ReceiptDao receiptDao;
     private TripDao tripDao;
     private long expenseId;
     private Expense expense;
@@ -62,6 +67,7 @@ public class ExpenseDetailActivity extends AppCompatActivity {
         });
 
         expenseDao = new ExpenseDao(this);
+        receiptDao = new ReceiptDao(this);
         tripDao = new TripDao(this);
         expenseId = getIntent().getLongExtra(EXTRA_EXPENSE_ID, -1L);
         if (expenseId <= 0) {
@@ -93,6 +99,7 @@ public class ExpenseDetailActivity extends AppCompatActivity {
                     .setMessage("Shares and settlement will be recalculated.")
                     .setNegativeButton("Cancel", null)
                     .setPositiveButton("Delete", (d, w) -> {
+                        receiptDao.removeReceipt(expenseId);
                         expenseDao.deleteExpense(expenseId);
                         Toast.makeText(this, "Expense deleted", Toast.LENGTH_SHORT).show();
                         finish();
@@ -108,6 +115,12 @@ public class ExpenseDetailActivity extends AppCompatActivity {
         binding.btnDetailReviewed.setOnClickListener(v -> {
             expenseDao.updateReviewStatus(expenseId, Expense.REVIEW_REVIEWED);
             loadDetail();
+        });
+
+        binding.cardDetailBill.setOnClickListener(v -> {
+            Intent intent = new Intent(this, ReceiptViewerActivity.class);
+            intent.putExtra(ReceiptViewerActivity.EXTRA_EXPENSE_ID, expenseId);
+            startActivity(intent);
         });
     }
 
@@ -143,6 +156,19 @@ public class ExpenseDetailActivity extends AppCompatActivity {
         } else {
             binding.tvReviewBadge.setText("Pending review");
             binding.tvReviewBadge.setTextColor(ContextCompat.getColor(this, R.color.warning_light));
+        }
+
+        // Bill Photo Thumbnail
+        String path = expense.getReceiptPath();
+        if (path != null && new File(path).exists()) {
+            binding.cardDetailBill.setVisibility(View.VISIBLE);
+            binding.tvDetailBillFile.setText(new File(path).getName() + " · Tap to zoom");
+            Bitmap thumb = BitmapFactory.decodeFile(path);
+            if (thumb != null) {
+                binding.ivDetailBillThumb.setImageBitmap(thumb);
+            }
+        } else {
+            binding.cardDetailBill.setVisibility(View.GONE);
         }
 
         if (trip != null && trip.isGroup()) {

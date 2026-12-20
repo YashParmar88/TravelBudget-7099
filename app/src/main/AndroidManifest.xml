@@ -101,6 +101,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.ReceiptViewerActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".MainActivity"
             android:exported="false" />
 
