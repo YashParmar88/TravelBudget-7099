@@ -24,6 +24,7 @@ import com.travelbudget.app.ui.AppLockActivity;
 import com.travelbudget.app.ui.CreateEditTripActivity;
 import com.travelbudget.app.ui.HomeFragment;
 import com.travelbudget.app.ui.PlaceholderFragment;
+import com.travelbudget.app.ui.StatsHubFragment;
 import com.travelbudget.app.ui.TripDetailsActivity;
 import com.travelbudget.app.ui.TripsFragment;
 import com.travelbudget.app.utils.NotificationsSheet;
@@ -126,7 +127,7 @@ public class MainActivity extends AppCompatActivity
         } else if (tab == TAB_TRIPS) {
             target = new TripsFragment();
         } else if (tab == TAB_STATS) {
-            target = PlaceholderFragment.newInstance("Stats & Insights", "Budget, Charts & Smart Insights coming on Day 18–20");
+            target = new StatsHubFragment();
         } else {
             target = PlaceholderFragment.newInstance("Settings", "App lock, Appearance, Backup & Export coming on Day 23");
         }

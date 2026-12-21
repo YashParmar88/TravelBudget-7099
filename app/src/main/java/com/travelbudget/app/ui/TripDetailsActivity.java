@@ -194,7 +194,7 @@ public class TripDetailsActivity extends AppCompatActivity
         } else if (tab == TAB_TIMELINE) {
             target = TripTimelineFragment.newInstance(tripId);
         } else if (tab == TAB_ANALYTICS) {
-            target = PlaceholderFragment.newInstance("Analytics", "Budget & charts coming on Day 19");
+            target = TripAnalyticsFragment.newInstance(tripId);
         } else if (tab == TAB_SETTLEMENT) {
             target = TripSettlementFragment.newInstance(tripId);
         } else {
