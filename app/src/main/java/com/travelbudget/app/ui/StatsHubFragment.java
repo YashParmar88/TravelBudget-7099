@@ -89,8 +89,7 @@ public class StatsHubFragment extends Fragment {
         } else if (activeMode == MODE_PVG) {
             showChild(new PersonalVsGroupFragment());
         } else {
-            showChild(PlaceholderFragment.newInstance("Smart Insights",
-                    "Forgotten Expense Detector, Budget Leak, Trip Comparison & Review coming on Day 20!"));
+            showChild(new InsightsFragment());
         }
     }
 

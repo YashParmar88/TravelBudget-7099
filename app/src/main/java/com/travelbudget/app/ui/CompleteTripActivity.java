@@ -1,5 +1,6 @@
 package com.travelbudget.app.ui;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
@@ -17,6 +18,7 @@ import com.travelbudget.app.R;
 import com.travelbudget.app.data.db.SettlementDao;
 import com.travelbudget.app.data.db.TripDao;
 import com.travelbudget.app.databinding.ActivityCompleteTripBinding;
+import com.travelbudget.app.model.Expense;
 import com.travelbudget.app.model.Trip;
 import com.travelbudget.app.utils.DateUtils;
 
@@ -59,6 +61,11 @@ public class CompleteTripActivity extends AppCompatActivity {
         }
 
         binding.btnBack.setOnClickListener(v -> finish());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
         loadChecklist();
     }
 
@@ -106,11 +113,12 @@ public class CompleteTripActivity extends AppCompatActivity {
         boolean allClear = billsOk && flaggedOk && (!trip.isGroup() || pendingSettle == 0);
         binding.btnCompleteNow.setText(allClear ? "Mark completed" : "Complete anyway");
 
-        binding.btnReviewFlagged.setOnClickListener(v ->
-                Toast.makeText(this,
-                        flaggedCount > 0 ? "Expense Review screen coming on Day 20" : "No flagged items!",
-                        Toast.LENGTH_SHORT).show()
-        );
+        binding.btnReviewFlagged.setOnClickListener(v -> {
+            Intent intent = new Intent(this, ExpenseReviewActivity.class);
+            intent.putExtra(ExpenseReviewActivity.EXTRA_TRIP_ID, tripId);
+            intent.putExtra(ExpenseReviewActivity.EXTRA_INITIAL_FILTER, Expense.REVIEW_FLAGGED);
+            startActivity(intent);
+        });
 
         binding.btnCompleteNow.setOnClickListener(v -> {
             tripDao.setTripStatus(tripId, Trip.STATUS_COMPLETED);
