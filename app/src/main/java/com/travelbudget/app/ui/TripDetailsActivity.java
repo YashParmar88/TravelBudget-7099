@@ -198,7 +198,7 @@ public class TripDetailsActivity extends AppCompatActivity
         } else if (tab == TAB_SETTLEMENT) {
             target = TripSettlementFragment.newInstance(tripId);
         } else {
-            target = PlaceholderFragment.newInstance("Report", "PDF Closing Report & WhatsApp share coming on Day 21");
+            target = TripReportFragment.newInstance(tripId);
         }
 
         getSupportFragmentManager()
