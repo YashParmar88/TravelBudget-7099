@@ -229,12 +229,14 @@ public class TripDetailsActivity extends AppCompatActivity
         popup.getMenu().add(0, 2, 1, trip.isCompleted() ? "Reopen trip" : "Mark as completed");
         popup.getMenu().add(0, 3, 2, trip.isArchived() ? "Restore trip" : "Archive trip");
         popup.getMenu().add(0, 4, 3, "Delete trip");
+        popup.getMenu().add(0, 5, 4, "Saved PDF reports");
         popup.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
             if (id == 1) onActionEditTrip();
             else if (id == 2) onActionCompleteOrReopenTrip();
             else if (id == 3) onActionArchiveOrRestoreTrip();
             else if (id == 4) onActionDeleteTrip();
+            else if (id == 5) startActivity(new Intent(this, ReportsActivity.class));
             return true;
         });
         popup.show();

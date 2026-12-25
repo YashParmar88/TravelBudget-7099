@@ -119,6 +119,20 @@ public class ExpenseDao {
         return list;
     }
 
+    public List<Expense> getAllExpensesForSearch() {
+        List<Expense> list = new ArrayList<>();
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        String sql = baseSelectQuery()
+                + " WHERE t." + Trips.COL_ARCHIVED + " = 0"
+                + " ORDER BY e." + Expenses.COL_DATE_TIME + " DESC";
+        try (Cursor c = db.rawQuery(sql, null)) {
+            while (c.moveToNext()) {
+                list.add(mapExpense(c));
+            }
+        }
+        return list;
+    }
+
     public List<Expense> getExpensesPaidByMember(long tripId, long memberId) {
         List<Expense> list = new ArrayList<>();
         SQLiteDatabase db = dbHelper.getReadableDatabase();

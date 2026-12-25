@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.SystemBarStyle;
@@ -22,6 +21,7 @@ import com.travelbudget.app.databinding.ActivityMainBinding;
 import com.travelbudget.app.model.Trip;
 import com.travelbudget.app.ui.AppLockActivity;
 import com.travelbudget.app.ui.CreateEditTripActivity;
+import com.travelbudget.app.ui.GlobalSearchActivity;
 import com.travelbudget.app.ui.HomeFragment;
 import com.travelbudget.app.ui.PlaceholderFragment;
 import com.travelbudget.app.ui.StatsHubFragment;
@@ -190,7 +190,7 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onOpenSearch() {
-        Toast.makeText(this, "Global Search (Coming on Day 22)", Toast.LENGTH_SHORT).show();
+        startActivity(new Intent(this, GlobalSearchActivity.class));
     }
 
     @Override

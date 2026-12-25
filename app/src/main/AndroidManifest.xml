@@ -121,6 +121,14 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.ReportsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.GlobalSearchActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".MainActivity"
             android:exported="false" />
 
