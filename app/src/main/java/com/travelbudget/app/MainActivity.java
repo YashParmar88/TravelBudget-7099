@@ -16,23 +16,20 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
-import com.travelbudget.app.data.db.TripDao;
 import com.travelbudget.app.databinding.ActivityMainBinding;
 import com.travelbudget.app.model.Trip;
-import com.travelbudget.app.ui.AppLockActivity;
 import com.travelbudget.app.ui.CreateEditTripActivity;
 import com.travelbudget.app.ui.GlobalSearchActivity;
 import com.travelbudget.app.ui.HomeFragment;
-import com.travelbudget.app.ui.PlaceholderFragment;
+import com.travelbudget.app.ui.SettingsFragment;
 import com.travelbudget.app.ui.StatsHubFragment;
 import com.travelbudget.app.ui.TripDetailsActivity;
 import com.travelbudget.app.ui.TripsFragment;
 import com.travelbudget.app.utils.NotificationsSheet;
 import com.travelbudget.app.utils.QuickAddSheet;
-import com.travelbudget.app.utils.SecurityUtils;
 
 /**
- * TravelBudget - Main Floating Bottom Nav Shell & Auto-Lock Host
+ * TravelBudget - Main Floating Bottom Nav Shell
  * @author Yash Parmar
  */
 public class MainActivity extends AppCompatActivity
@@ -44,7 +41,6 @@ public class MainActivity extends AppCompatActivity
     private static final int TAB_SETTINGS = 3;
 
     private ActivityMainBinding binding;
-    private TripDao tripDao;
     private int currentTab = TAB_HOME;
 
     @Override
@@ -59,30 +55,11 @@ public class MainActivity extends AppCompatActivity
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        tripDao = new TripDao(this);
         setupWindowInsets();
         setupBottomNav();
 
         if (savedInstanceState == null) {
             selectTab(TAB_HOME);
-        }
-    }
-
-    @Override
-    protected void onStart() {
-        super.onStart();
-        if (SecurityUtils.needsUnlock(tripDao)) {
-            Intent intent = new Intent(this, AppLockActivity.class);
-            intent.putExtra(AppLockActivity.EXTRA_UNLOCK_ONLY, true);
-            startActivity(intent);
-        }
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
-        if (!isChangingConfigurations()) {
-            SecurityUtils.markBackgrounded();
         }
     }
 
@@ -129,7 +106,7 @@ public class MainActivity extends AppCompatActivity
         } else if (tab == TAB_STATS) {
             target = new StatsHubFragment();
         } else {
-            target = PlaceholderFragment.newInstance("Settings", "App lock, Appearance, Backup & Export coming on Day 23");
+            target = new SettingsFragment();
         }
 
         getSupportFragmentManager()

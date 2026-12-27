@@ -3,11 +3,13 @@
 
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
 
     <application
+        android:name=".TravelBudgetApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -31,6 +33,10 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <receiver
+            android:name=".utils.ReminderReceiver"
+            android:exported="false" />
+
         <activity
             android:name=".ui.SplashActivity"
             android:exported="true">
@@ -40,97 +46,33 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name=".ui.OnboardingActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.AppLockActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.ForgotPinActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.SetPinActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.ArchivedActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.CreateEditTripActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.TripDetailsActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.CompleteTripActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.AddEditExpenseActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.ExpenseDetailActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.CategoriesActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.MemberProfileActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.BalancesActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.SettlementHistoryActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.ReviewPhotoActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.ReceiptViewerActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.BudgetActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.CompareTripsActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.ExpenseReviewActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.ReportReadyActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.ReportsActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.GlobalSearchActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".MainActivity"
-            android:exported="false" />
+        <activity android:name=".ui.OnboardingActivity" android:exported="false" />
+        <activity android:name=".ui.AppLockActivity" android:exported="false" />
+        <activity android:name=".ui.ForgotPinActivity" android:exported="false" />
+        <activity android:name=".ui.SetPinActivity" android:exported="false" />
+        <activity android:name=".ui.ArchivedActivity" android:exported="false" />
+        <activity android:name=".ui.CreateEditTripActivity" android:exported="false" />
+        <activity android:name=".ui.TripDetailsActivity" android:exported="false" />
+        <activity android:name=".ui.CompleteTripActivity" android:exported="false" />
+        <activity android:name=".ui.AddEditExpenseActivity" android:exported="false" />
+        <activity android:name=".ui.ExpenseDetailActivity" android:exported="false" />
+        <activity android:name=".ui.CategoriesActivity" android:exported="false" />
+        <activity android:name=".ui.MemberProfileActivity" android:exported="false" />
+        <activity android:name=".ui.BalancesActivity" android:exported="false" />
+        <activity android:name=".ui.SettlementHistoryActivity" android:exported="false" />
+        <activity android:name=".ui.ReviewPhotoActivity" android:exported="false" />
+        <activity android:name=".ui.ReceiptViewerActivity" android:exported="false" />
+        <activity android:name=".ui.BudgetActivity" android:exported="false" />
+        <activity android:name=".ui.CompareTripsActivity" android:exported="false" />
+        <activity android:name=".ui.ExpenseReviewActivity" android:exported="false" />
+        <activity android:name=".ui.ReportReadyActivity" android:exported="false" />
+        <activity android:name=".ui.ReportsActivity" android:exported="false" />
+        <activity android:name=".ui.GlobalSearchActivity" android:exported="false" />
+        <activity android:name=".ui.AppearanceActivity" android:exported="false" />
+        <activity android:name=".ui.NotificationsSettingsActivity" android:exported="false" />
+        <activity android:name=".ui.HelpFaqActivity" android:exported="false" />
+        <activity android:name=".ui.AboutActivity" android:exported="false" />
+        <activity android:name=".MainActivity" android:exported="false" />
 
     </application>
 </manifest>
