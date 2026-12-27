@@ -77,9 +77,9 @@ public class SettingsFragment extends Fragment {
         binding.rowSetNotifications.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), NotificationsSettingsActivity.class)));
         binding.rowSetBackup.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Backup & Restore coming on Day 24!", Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(requireContext(), BackupRestoreActivity.class)));
         binding.rowSetExport.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Export CSV/PDF/JSON coming on Day 24!", Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(requireContext(), ExportDataActivity.class)));
         binding.rowSetReports.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), ReportsActivity.class)));
         binding.rowSetHelp.setOnClickListener(v ->
