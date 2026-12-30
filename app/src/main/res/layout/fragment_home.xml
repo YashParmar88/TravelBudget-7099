@@ -78,7 +78,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Total spent across trips"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/text_on_hero"
                 android:textSize="13sp" />
 
             <TextView
@@ -97,7 +97,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:text="This month ₹0 · Avg per trip ₹0"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/text_on_hero"
                 android:textSize="13sp" />
 
             <LinearLayout
@@ -140,7 +140,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Quick Action Buttons: Personal trip | Group trip -->
+        <!-- Quick Action Buttons: Personal trip | Group trip (Fixed single-line) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -153,10 +153,14 @@
                 android:layout_width="0dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
+                android:maxLines="1"
+                android:paddingHorizontal="8dp"
                 android:text="Personal trip"
+                android:textSize="13sp"
                 app:icon="@drawable/ic_person"
                 app:iconGravity="textStart"
-                app:iconSize="18dp"
+                app:iconPadding="6dp"
+                app:iconSize="16dp"
                 app:iconTint="@color/white" />
 
             <com.google.android.material.button.MaterialButton
@@ -165,11 +169,15 @@
                 android:layout_width="0dp"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
+                android:maxLines="1"
+                android:paddingHorizontal="8dp"
                 android:text="Group trip"
+                android:textSize="13sp"
                 app:icon="@drawable/ic_group"
                 app:iconGravity="textStart"
-                app:iconSize="18dp"
-                app:iconTint="@color/white" />
+                app:iconPadding="6dp"
+                app:iconSize="16dp"
+                app:iconTint="@color/text_primary" />
         </LinearLayout>
 
         <!-- Recent Trips Header -->
@@ -199,7 +207,7 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <!-- Empty State (PDF 2 Page 15) -->
+        <!-- Empty State -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardEmptyTrips"
             style="@style/TravelBudget.Card"

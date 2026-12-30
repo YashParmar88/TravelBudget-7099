@@ -1,5 +1,6 @@
 package com.travelbudget.app.ui;
 
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.widget.TextView;
@@ -19,7 +20,7 @@ import com.travelbudget.app.data.db.TripDao;
 import com.travelbudget.app.databinding.ActivityAppearanceBinding;
 
 /**
- * TravelBudget - Theme Mode & Text Size Preferences
+ * TravelBudget - Live Theme Mode & Text Size Preferences
  * @author Yash Parmar
  */
 public class AppearanceActivity extends AppCompatActivity {
@@ -30,10 +31,12 @@ public class AppearanceActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        boolean isNight = (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         EdgeToEdge.enable(
                 this,
-                SystemBarStyle.dark(Color.TRANSPARENT),
-                SystemBarStyle.dark(Color.TRANSPARENT)
+                isNight ? SystemBarStyle.dark(Color.TRANSPARENT) : SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+                isNight ? SystemBarStyle.dark(Color.TRANSPARENT) : SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         );
         binding = ActivityAppearanceBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -58,7 +61,7 @@ public class AppearanceActivity extends AppCompatActivity {
             else if (checkedId == R.id.rbThemeSystem) mode = "system";
             tripDao.setSetting("theme_mode", mode);
             TravelBudgetApp.applySavedTheme(tripDao);
-            Toast.makeText(this, "Theme preference saved (" + mode + ")", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Theme: " + mode, Toast.LENGTH_SHORT).show();
         });
 
         binding.chipTextSmall.setOnClickListener(v -> saveTextSize("small"));
@@ -70,8 +73,8 @@ public class AppearanceActivity extends AppCompatActivity {
 
     private void saveTextSize(String size) {
         tripDao.setSetting("text_size", size);
-        renderTextSizeChips();
-        Toast.makeText(this, "Text size set to " + size, Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Text size: " + size, Toast.LENGTH_SHORT).show();
+        recreate();
     }
 
     private void renderTextSizeChips() {

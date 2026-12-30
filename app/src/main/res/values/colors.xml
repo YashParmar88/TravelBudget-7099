@@ -1,40 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Navy Pro Core Surfaces -->
-    <color name="bg_dark">#0B1220</color>
-    <color name="card_bg">#111B2E</color>
-    <color name="card_border">#22314D</color>
-    <color name="surface_input">#1A2742</color>
-    <color name="nav_bg">#111B2E</color>
+    <!-- Light Theme Core Surfaces -->
+    <color name="bg_dark">#F3F6FC</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="card_border">#D5E0F2</color>
+    <color name="surface_input">#E4ECF8</color>
+    <color name="nav_bg">#FFFFFF</color>
 
     <!-- Brand & Hero Gradient -->
     <color name="primary">#2563EB</color>
     <color name="primary_pressed">#1D4ED8</color>
     <color name="hero_start">#0F2A5F</color>
     <color name="hero_end">#2563EB</color>
-    <color name="accent">#7DD3FC</color>
+    <color name="accent">#38BDF8</color>
 
     <!-- Text Colors -->
-    <color name="text_primary">#E8EEFB</color>
-    <color name="text_muted">#9FB0CF</color>
+    <color name="text_primary">#0B1220</color>
+    <color name="text_muted">#4E5E7A</color>
     <color name="text_on_accent">#0B1220</color>
+    <color name="text_on_hero">#E8EEFB</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
 
-    <!-- Status Colors (Success, Warning, Danger) -->
-    <color name="success">#4ADE80</color>
+    <!-- Status Colors -->
+    <color name="success">#15803D</color>
     <color name="success_dark">#1B7A4B</color>
-    <color name="success_bg">#102E22</color>
+    <color name="success_bg">#DCFCE7</color>
 
     <color name="warning">#D97706</color>
-    <color name="warning_light">#FBBF24</color>
-    <color name="warning_bg">#29200E</color>
-    <color name="warning_border">#5C4415</color>
+    <color name="warning_light">#B45309</color>
+    <color name="warning_bg">#FEF3C7</color>
+    <color name="warning_border">#F59E0B</color>
 
-    <color name="danger">#F87171</color>
+    <color name="danger">#DC2626</color>
     <color name="danger_dark">#B3261E</color>
-    <color name="danger_bg">#38191B</color>
-    <color name="danger_border">#6B2529</color>
+    <color name="danger_bg">#FEE2E2</color>
+    <color name="danger_border">#FCA5A5</color>
 
     <!-- Category, Cover & Member Avatar Colors -->
     <color name="palette_navy">#1E3A8A</color>
@@ -46,7 +47,6 @@
     <color name="palette_gold">#A16207</color>
     <color name="palette_slate">#475569</color>
 
-    <!-- Light Theme Support (Settings Appearance ke liye) -->
     <color name="light_bg">#F3F6FC</color>
     <color name="light_card">#FFFFFF</color>
     <color name="light_border">#D7E0F0</color>
